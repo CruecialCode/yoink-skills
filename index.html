@@ -22,6 +22,7 @@
   <link rel="stylesheet" href="assets/library/library.css">
   <link rel="stylesheet" href="assets/film/film.css">
   <link rel="stylesheet" href="assets/taste/taste.css">
+  <link rel="stylesheet" href="assets/desk/desk.css">
   <script type="module" src="assets/page.mjs"></script>
 </head>
 <body>
@@ -285,6 +286,52 @@
 </div>
 <div class="notice" role="status" aria-live="polite"></div>
 <noscript><a href="https://github.com/CruecialCode/yoink-skills" target="_blank" rel="noopener">Install Yoink from GitHub</a>. Enable JavaScript to play the examples.</noscript>
+<section id="made" aria-labelledby="made-title">
+  <div class="receipts">
+    <h2 id="made-title">One prompt later.</h2>
+    <div>
+      <p>We gave each download and its prompt to a fresh Codex agent. Try what came back.</p>
+      <a href="https://github.com/CruecialCode/yoink-skills/tree/main/proof/made" target="_blank" rel="noopener">Read the prompts <svg><use href="#arrow"/></svg></a>
+    </div>
+  </div>
+  <div class="takes">
+    <div class="tape">
+      <button id="listen-back" aria-label="Play the chime, Daybreak">
+        <span class="paper" aria-hidden="true">
+          <span class="cassette">
+            <img src="assets/desk/cassette.webp" alt="" width="1152" height="768" loading="lazy">
+            <img src="assets/desk/hub.webp" alt="" width="176" height="176" loading="lazy">
+            <img src="assets/desk/hub.webp" alt="" width="176" height="176" loading="lazy">
+          </span>
+        </span>
+        <span class="handle"><svg><use href="#play"/></svg><span>Play</span></span>
+      </button>
+      <a id="score-link" class="handle" aria-label="Score for Daybreak. Hear the six notes separately." data-title="Daybreak" data-save="Save WAV" data-file="proof/made/daybreak.wav" href="proof/made/daybreak.html" aria-haspopup="dialog" target="_blank" rel="noopener">Score <svg><use href="#arrow"/></svg></a>
+    </div>
+    <a id="train" data-title="The Night Train" data-save="Save HTML" href="proof/made/night-train.html" aria-haspopup="dialog" target="_blank" rel="noopener">
+      <span class="paper" aria-hidden="true">
+        <span class="ticket"><img src="assets/desk/train.webp" width="630" height="840" alt="" loading="lazy"></span>
+      </span>
+      <span class="handle">Flick the card <svg><use href="#arrow"/></svg></span>
+    </a>
+    <a id="booth" data-title="Sunfade" data-save="Save HTML" href="proof/made/sunfade.html" aria-haspopup="dialog" target="_blank" rel="noopener">
+      <span class="paper" aria-hidden="true">
+        <span class="instant">
+          <img src="assets/desk/print.webp" width="768" height="512" alt="" loading="lazy">
+          <span>Sunfade <svg><use href="#sun"/></svg></span>
+        </span>
+      </span>
+      <span class="handle">Edit a photo <svg><use href="#arrow"/></svg></span>
+    </a>
+    <a id="tide" data-title="Low Tide" href="proof/made/low-tide.html" aria-haspopup="dialog" target="_blank" rel="noopener">
+      <span class="paper" aria-hidden="true">
+        <span class="lp"><span class="vinyl"></span><img src="assets/desk/record.webp" width="640" height="640" alt="" loading="lazy"></span>
+      </span>
+      <span class="handle">Pick a cover <svg><use href="#arrow"/></svg></span>
+    </a>
+  </div>
+  <audio id="daybreak" preload="none" src="proof/made/daybreak.wav"></audio>
+</section>
 <section id="skills" aria-labelledby="library-title">
   <div class="ask">
     <h2 id="library-title">“Yoink this.”</h2>
@@ -412,11 +459,11 @@
   <button id="keep-sleeve" class="install">Save this attempt</button>
   <a href="https://github.com/CruecialCode/yoink-skills/tree/main/proof/taste" target="_blank" rel="noopener">Test all 48 rules <svg><use href="#arrow"/></svg></a>
 </dialog>
-<dialog id="postcard" class="panel" aria-label="The postcard drawer built by Codex">
+<dialog id="postcard" class="panel" aria-labelledby="piece-title">
   <div>
-    <strong>First run in Codex</strong>
-    <a href="https://github.com/CruecialCode/yoink-skills/blob/main/proof/drawer/learned.md" target="_blank" rel="noopener">Read its skill <svg><use href="#arrow"/></svg></a>
-    <button class="dismiss" aria-label="Close postcard drawer"><svg><use href="#close"/></svg></button>
+    <strong id="piece-title">First run in Codex</strong>
+    <a href="https://github.com/CruecialCode/yoink-skills/blob/main/proof/drawer/learned.md" target="_blank" rel="noopener"><span>Read its skill</span> <svg><use href="#arrow"/></svg></a>
+    <button class="dismiss" aria-label="Close example"><svg><use href="#close"/></svg></button>
   </div>
   <iframe title="Drag the postcard drawer"></iframe>
 </dialog>

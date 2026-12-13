@@ -65,22 +65,24 @@ async function portableInstrument(patch, format) {
 body{margin:0;background:radial-gradient(ellipse at 60% 72%,#42291f,#180e0a 42%,#050404 77%);color:#fff7ed;display:grid;grid-template-rows:auto 1fr auto;min-height:100svh;font:500 clamp(16px,1.36vw,24px) system-ui,sans-serif;letter-spacing:-.035em}
 header,footer{display:flex;align-items:center;justify-content:space-between;gap:1em;padding:clamp(12px,3svh,58px) 5vw}
 header img{width:6em}header a{color:#f9eade;font-size:.9em;text-underline-offset:.3em}
-main{align-self:center;justify-self:center;width:min(100%,116svh);aspect-ratio:16/9;position:relative;touch-action:pan-y;user-select:none}
+.keys{display:grid;grid-template-columns:100%;overflow:clip;align-self:center}
+main{align-self:center;justify-self:center;width:max(min(110vw,350px),min(100%,116svh));aspect-ratio:16/9;position:relative;touch-action:pan-y;user-select:none}
 main>*{position:absolute;inset:0;width:100%;height:100%}
 main canvas{mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent),linear-gradient(0deg,transparent,#000 16%,#000 84%,transparent);mask-composite:intersect}
 button{background:transparent;color:inherit;font:inherit;letter-spacing:inherit;cursor:pointer;outline-offset:4px;border:0;border-radius:4em;min-height:44px}
-.glass-key{padding:0;-webkit-tap-highlight-color:transparent;border-radius:0;cursor:inherit}
-.glass-key:focus-visible{background:#ffbd5433}
+.glass-key{min-height:0;padding:0;-webkit-tap-highlight-color:transparent;border-radius:0;cursor:inherit}
+.glass-key:focus-visible{outline:2px solid #ffb474;background:#170e0a;color:white;border-radius:50%}
+.glass-key:focus-visible::after{content:attr(aria-keyshortcuts)}
 footer{justify-content:center}section{flex:1;max-width:51em}
 #score{width:100%;height:clamp(40px,7svh,92px);display:block}
 p{margin:.6em 0 0;color:#e9dace;font-size:.88em}
 #save{padding:.8em 1.5em;color:#180903;background:#ff762d;font-weight:650}
 button:disabled{opacity:.5;cursor:default}
 @media(max-width:700px){footer{flex-wrap:wrap;gap:.75em 2em;padding-bottom:6svh}section{flex-basis:100%}p{text-align:center;margin:1em auto;max-width:24em}header{padding-top:5svh}}
-@media(max-height:465px){body{grid-template-rows:1fr auto}header{display:none}main{width:min(100%,134svh)}footer{gap:1em;flex-wrap:nowrap;padding-block:7px}footer section{flex:1}p{display:none}button{font-size:14px}}
+@media(max-height:465px){body{grid-template-rows:1fr auto}header{display:none}main{width:max(min(110vw,350px),min(100%,134svh))}footer{gap:1em;flex-wrap:nowrap;padding-block:7px}footer section{flex:1}p{display:none}button{font-size:14px}}
 </style></head><body>
 <header><img alt="Yoink" src="${mark}"><a href="https://cruecialcode.github.io/yoink-skills/#sound">Make an instrument ↗</a></header>
-<main aria-label="Glass keys"></main>
+<div class="keys"><main aria-label="Glass keys"></main></div>
 <footer><section><canvas width="1500" height="132" id="score" aria-hidden="true"></canvas>
 <p role="status">Tap, drag or type A S D F G H J K L ; ’ &nbsp;·&nbsp; 64 notes or 1 minute</p></section>
 <button id="clear" disabled>Clear</button><button id="save" disabled>Save WAV</button></footer>

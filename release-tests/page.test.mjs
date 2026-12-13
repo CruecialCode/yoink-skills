@@ -89,7 +89,7 @@ test(
   async (t) => {
     const { cwd, file, put } = sandbox(t);
     const { browser, p, run, click, until, errors, requests } = await session(t);
-    // Assistive taps may target the center of the button's bounds, ignoring its clip path.
+    // The centers must stay distinct even on the narrow end of the keyboard.
     const misplaced = `[...document.querySelectorAll('.glass-key')].filter(key => {
       const r = key.getBoundingClientRect();
       return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) !== key;
@@ -120,6 +120,22 @@ test(
     await p.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 's', code: 'KeyS' });
     assert.equal(await run('document.querySelector(".tour").getAttribute("aria-pressed")'), 'false');
 
+    const expected = await run('notes.slice(0,11).map(n=>n[1])');
+    await p.setViewport({ width: 320, height: 568, mobile: true });
+    await delay(100);
+    await run('notes.length=0');
+    for (let key = 0; key < 11; key++) {
+      const center = await locate(key);
+      for (const dx of [-10, 10]) {
+        const pos = { x: center.x + dx, y: center.y - 10 };
+        await p.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [pos] });
+        await p.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      }
+    }
+    assert.deepEqual(
+      await run('notes.map(n=>n[1])'),
+      expected.flatMap((value) => [value, value])
+    );
     await p.setViewport({ width: 390, height: 844, mobile: true });
     await delay(100);
     assert.deepEqual(await run(misplaced), []);
@@ -601,6 +617,16 @@ test(
       )
     );
     assert.ok(!requests.some(([, url]) => url.includes('/film/') && url.endsWith('.mp4')));
+    await click('header [data-install]');
+    assert.deepEqual(
+      await run(`['terminal','agent'].map(method => {
+        document.querySelector('#setup [value="' + method + '"]').click();
+        return [...document.querySelectorAll('#setup [data-copy]')]
+          .filter(b => getComputedStyle(b).visibility === 'visible').map(b => b.dataset.copy);
+      })`),
+      [['#command'], ['#setup-prompt']]
+    );
+    await click('#setup .dismiss');
     await click('#skip-film');
     await until('!document.querySelector(".theater").inert');
     await click('[data-key="0"]');
@@ -654,6 +680,7 @@ test(
     const zip = await waitForDownload(file('yoink-sleeve.zip'));
     await checkPrompt(run, zip, 'yoink-sleeve');
     assert.ok(zip.includes('The first prediction missed on Coil.'));
+    assert.ok(zip.includes('afterTests.prediction'));
     assert.ok(zip.includes('On Halo the corrected prediction held.'));
     assert.ok(zip.includes('yoink-sleeve/OFL-DM-Sans.txt'));
     assert.equal(
@@ -682,6 +709,7 @@ test(
     assert.equal(evidence.recheck.hit, true);
     assert.equal(evidence.recheck.prediction, evidence.test.choice);
     assert.equal(JSON.parse(replay.stdout).nextPrediction, evidence.recheck.prediction);
+    assert.equal(JSON.parse(replay.stdout).afterTests.prediction, evidence.recheck.choice);
     assert.ok(!evidence.subjects.includes(evidence.test.subject));
     await p.send('Network.emulateNetworkConditions', {
       offline: true,
@@ -816,6 +844,70 @@ test(
     assert.ok(
       await run('document.querySelector("#origin").href.endsWith("/yoink-setup/references/install.md")')
     );
+    assert.deepEqual(errors, []);
+  }
+);
+
+test(
+  'try four first runs in place, then return to the original drawer',
+  { skip: !findChrome() },
+  async (t) => {
+    const { run, click, tap, until, errors, requests } = await session(t, [], '#made');
+    const panel = 'document.querySelector("#postcard")';
+    const frame = panel + '.querySelector("iframe").contentDocument';
+    const audio = 'document.querySelector("#daybreak")';
+    assert.equal(await run('document.querySelectorAll("#made a[aria-haspopup=dialog]").length'), 4);
+    assert.ok(!requests.some(([, url]) => /\/made\/.*\.(html|wav)$/.test(url)));
+    await tap('#listen-back', 0.5);
+    await until(audio + '.currentTime > 0');
+    await click('#score-link');
+    await until(frame + '?.querySelector("#pair:enabled")');
+    assert.equal(await run(audio + '.paused'), true);
+    assert.deepEqual(await run(`[...${frame}.querySelectorAll('.buried span')].map(e=>e.textContent)`), [
+      '2',
+      '5'
+    ]);
+    const quality = await run(`(() => {
+      const doc = ${frame};
+      const node = doc.defaultView.AudioBufferSourceNode.prototype;
+      const start = node.start;
+      const signals = [];
+      node.start = function(...args) {
+        signals.push(this.buffer.getChannelData(0).slice());
+        return start.apply(this, args);
+      };
+      for(const id of ['original','copy','pair']) doc.getElementById(id).click();
+      const [original, rebuilt, pair] = signals;
+      const power = samples => samples.reduce((sum,x)=>sum+x*x,0);
+      return [10*Math.log10(power(original)/power(original.map((v,i)=>v-rebuilt[i]))),power(pair)/power(original)];
+    })()`);
+    assert.ok(quality[0] > 60 && quality[1] > 0.05 && quality[1] < 0.4, String(quality));
+    await click('#postcard .dismiss');
+    await click('#train');
+    await until(frame + '?.querySelector("#card")');
+    assert.ok(await run(panel + '.querySelector("a[download]").href.endsWith("/night-train.html")'));
+    await run(frame + '.querySelector("#card").click()');
+    await until(frame + '.querySelector("#card").ariaExpanded === "true"');
+    await run(frame + '.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape"}))');
+    assert.ok(await run('!' + panel + '.open'));
+    await click('#booth');
+    await until(frame + '?.querySelector("#save:enabled")');
+    await run(frame + '.querySelector("#zero").click()');
+    assert.equal(await run(frame + '.querySelector("#amount").value'), '0');
+    await click('#postcard .dismiss');
+    await click('#tide');
+    await until(frame + '?.querySelector("[value=A]")');
+    assert.equal(await run(frame + '.querySelector("output").textContent'), '');
+    for (const choice of ['A', 'B']) {
+      await run(frame + '.querySelector("[value=' + choice + ']").click()');
+      await until(frame + '.querySelector("[value=' + choice + ']").ariaPressed === "true"');
+      await until(frame + '.querySelector("output").textContent.includes("B")');
+    }
+    assert.equal(await run('location.hash'), '#made');
+    await click('#postcard .dismiss');
+    await click('#origin');
+    await until(frame + '?.querySelector("#pull")');
+    assert.ok(await run(panel + '.querySelector("a:not([download])").href.endsWith("/learned.md")'));
     assert.deepEqual(errors, []);
   }
 );

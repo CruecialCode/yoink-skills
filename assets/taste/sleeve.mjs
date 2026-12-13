@@ -45,7 +45,9 @@ This only covers type size, paper and crop. No evidence here about a preferred a
 
 ## Inspect the choices
 
-In decisions.json each pair in examples puts the winner first. Each digit selects the zero or one entry of its cue. The test lives separately. Run \`node scripts/prefer.mjs decisions.json\` with Node 22 or later. The initial prediction uses the examples alone. The next one uses the first test choice. A null prediction leaves the decision open.
+Run \`node scripts/prefer.mjs decisions.json\` with Node 22 or later. For the same trade on a new cover, use \`afterTests.prediction\`. A null result means the choices conflict. With zero votes, treat it as an untested guess.
+
+\`expected\` records the guess before Coil. \`nextPrediction\` records the guess after Coil. Keep both as history. In decisions.json each example puts the winner first. Each digit selects entry zero or one of its cue.
 `;
 }
 

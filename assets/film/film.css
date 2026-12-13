@@ -359,6 +359,19 @@ nav [href="#taste"] { --nav-color: #ffc96a }
   .under { font-size:.88em; margin-top:.75em }
   .under .caption span { display:none }
 }
+@media (orientation:landscape) and (max-height:450px) {
+  .theater { min-height:0 }
+  .lab-title { font-size:min(6.4vw,9.65svh) }
+  .intro p { font-size:clamp(13px,1.88vw,15px); margin:.48em 0; line-height:1.26; text-wrap:pretty }
+  .console { display:flex; padding:3px .98em; gap:.7em }
+  .console button { font-size:clamp(13px,1.82vw,16px); gap:.41em }
+  .rule { width:1px; height:1.62em }
+  #wave,#curve { width:0; height:2.3em }
+  .desk { padding-bottom:7px }
+  .under { margin:.36em 1em 0 }
+  .tip { display:none }
+  #grade-view,#grade-view:has(.pair) { inset-block:12% }
+}
 @media (orientation:landscape) and (max-height:405px) {
   .prelude .prompt { margin-top:.36em; padding-top:.3em; gap: .45em }
   .prelude p,.prelude .prompt { font-size:12px }
@@ -372,6 +385,18 @@ nav [href="#taste"] { --nav-color: #ffc96a }
   .scene p { font-size:13px }
   .scene #partials { height:2.64em }
   .prelude { top:calc(48svh + 31px) }
+}
+
+/* The glass spans 88% of its camera frame. Keep the center of every key
+   reachable when the stage gets shorter than a phone is wide. */
+@media (max-width:900px) and (orientation:portrait) {
+  .instrument {
+    inset:50% auto auto 50%;
+    width:max(100%,min(109vw,386px));
+    height:auto;
+    aspect-ratio:16/9;
+    translate:-50% -50%;
+  }
 }
 
 /* Keep the example, its transport and the next prompt together on short displays.
@@ -396,6 +421,7 @@ nav [href="#taste"] { --nav-color: #ffc96a }
   .intro { padding-top:.18em }
   .intro p { line-height:1.25; min-height:2.5em; margin-top:.3em; font-size:14px }
   .stage { margin:-.95em 0 40px }
+  .instrument { translate:-50% -45% }
   #grade-view { inset-block:12% }
   .tour { top:calc(100% + var(--art) - 29px) }
   .tip { display:none }

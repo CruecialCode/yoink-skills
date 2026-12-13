@@ -1,6 +1,7 @@
 import { activate } from './notes/bench.mjs';
 import { sequence } from './film/sequence.mjs';
 import { hearing } from './film/hearing.mjs';
+import { desk } from './desk/desk.mjs';
 import { library } from './library/library.mjs';
 
 const $ = (selector) => document.querySelector(selector);
@@ -20,6 +21,7 @@ function remember(key, value) {
 }
 
 library();
+const pieces = desk(quiet, notice);
 const ear = hearing(notice);
 let openingNote;
 let draw;
@@ -161,6 +163,7 @@ function scroll() {
     let name;
     for (const chapter of chapters) name = chapter.update(still, resizing) || name;
     if (record(still)) name = 'taste';
+    pieces.expose(still);
     if (name !== current) {
       for (const link of links) {
         if (name === link.dataset.choose) link.setAttribute('aria-current', 'location');
@@ -231,6 +234,7 @@ const markObserver = new IntersectionObserver(
 markObserver.observe($('.letters'));
 
 function quiet() {
+  pieces.stop();
   ear.stop();
   for (const chapter of chapters) chapter.stop();
 }

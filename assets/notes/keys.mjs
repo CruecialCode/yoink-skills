@@ -24,6 +24,9 @@ export function hitKey(x, y) {
 export function wireSurface(el, { strike, hover = () => {}, hit = hitKey }) {
   const fingers = new Map();
   const indexAt = (e) => {
+    // A captured drag reports the surface as its target, even as it crosses a key.
+    const target = fingers.has(e.pointerId) ? document.elementFromPoint(e.clientX, e.clientY) : e.target;
+    if (target?.parentNode === el && target.dataset.key !== undefined) return Number(target.dataset.key);
     const r = el.getBoundingClientRect();
     return hit((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
   };
@@ -73,20 +76,15 @@ export function wireKeys(el, { strike, hover, hit = hitKey }) {
     button.dataset.key = i;
     button.setAttribute('aria-label', 'Play key ' + (i + 1) + ', ' + legends[i]);
     button.setAttribute('aria-keyshortcuts', legends[i]);
-    // Give each key its own focus and tap bounds, even without polygon clipping.
-    const xs = key.face.map(([x]) => x),
-      ys = key.face.map(([, y]) => y);
-    const left = Math.min(...xs),
-      top = Math.min(...ys);
-    const width = Math.max(...xs) - left,
-      height = Math.max(...ys) - top;
-    const points = key.face.map(([x, y]) => percent((x - left) / width) + ' ' + percent((y - top) / height));
+    // A square at the center of each projected bar catches a finger even at
+    // the narrow end of the keyboard. Outside it the glass still sets the pitch.
+    const [x, y] = key.face[8].map((n, axis) => (n + key.face[25][axis]) / 2);
     Object.assign(button.style, {
-      left: percent(left),
-      top: percent(top),
-      width: percent(width),
-      height: percent(height),
-      clipPath: 'polygon(' + points.join(',') + ')'
+      inset: percent(y) + ' auto auto ' + percent(x),
+      translate: '-50% -50%',
+      width: 'clamp(24px, 6%, 44px)',
+      height: 'auto',
+      aspectRatio: '1'
     });
     el.append(button);
   }

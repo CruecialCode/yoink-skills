@@ -18,6 +18,8 @@ node proof/replay.mjs
 | [Flower to fish](color/) | Apply a look to a different shot | Mean error was 0.48 per channel on visible pixels. A separate color chart found a miss of 26. |
 | [Record sleeves](taste/) | Ask whether two small preferences outweigh a favorite | Two rules agreed through the entire interview, then disagreed on all 48 test cases. |
 
+[Four fresh agents](made/) each got one saved skill and a prompt from the page. Try the chime, folding card, photo booth and record covers they made. Then [take the chime apart](https://cruecialcode.github.io/yoink-skills/proof/made/daybreak.html) and listen for the two notes a louder pitch obscures.
+
 [Why the raven has four eyes](raven/) is a separate design study. A model of the space inside a head can reject a bad proposal long before the first shot.
 
 ## Tests you can change

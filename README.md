@@ -6,7 +6,7 @@
 
 [Play the glass keys](https://cruecialcode.github.io/yoink-skills/) · [Download the 12 skills](https://github.com/CruecialCode/yoink-skills/releases/latest/download/yoink-skills.zip) · [Check the work](proof/)
 
-We gave Yoink a three-second recording of one glockenspiel bar. It found ten tones inside the note and measured how each one dies away. Now you can play eleven keys. Try them while the camera is still moving. Save the instrument, disconnect, and record a tune.
+We gave Yoink a three-second recording of one glockenspiel bar. It found ten tones inside the note and measured how each one dies away. Now you can play eleven keys. Try them while the camera is still moving. Save the instrument, disconnect, and record a tune. Or hand it to a new agent. [Hear what came back from one prompt](https://cruecialcode.github.io/yoink-skills/#made).
 
 ## Give it to your agent
 

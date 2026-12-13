@@ -154,7 +154,8 @@ nav a[aria-current] svg { color: var(--hot); stroke-width: 2 }
 .instrument img { object-fit: cover; pointer-events: none }
 .instrument canvas { z-index: 1 }
 .glass-key { z-index: 3; outline: none }
-.glass-key:focus-visible { background: #ffeeca44 }
+.glass-key:focus-visible { outline: 2px solid #ffb474; outline-offset: 2px; border-radius: 50%; background: #170e0a; color: white }
+.glass-key:focus-visible::after { content: attr(aria-keyshortcuts) }
 .glass-key:enabled:active { scale: 1 }
 .tip {
   position: absolute;
@@ -336,7 +337,7 @@ body:has(dialog[open]) { overflow: hidden }
 }
 @media (prefers-reduced-motion: reduce) {
   :root { scroll-behavior: auto }
-  *, *::before, *::after { transition-duration: .001s !important; animation-duration: .001s !important }
+  *, *::before, *::after { transition: none !important; animation: none !important }
 }
 
 [data-topic="motion"] { --hot: #ac89ff; --base: #121022; --wash: #221a38 }
