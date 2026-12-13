@@ -83,7 +83,7 @@
     </div>
 
     <div class="story">
-      <section class="scene ask-note" aria-label="Give Yoink a reference">
+      <section inert class="scene ask-note" aria-label="Give Yoink a reference">
         <h2>Start with one note.</h2>
         <p>Paste this into Codex or Claude Code.</p>
         <div class="composer">
@@ -97,7 +97,7 @@
           </div>
         </div>
       </section>
-      <section class="scene partials" aria-label="Hear the parts of the recording">
+      <section inert class="scene partials" aria-label="Hear the parts of the recording">
         <h2>Ten tones hide inside.</h2>
         <p>Each one dies away at its own speed. Listen to the layers.</p>
         <div class="frequencies">
@@ -109,7 +109,7 @@
           </div>
         </div>
       </section>
-      <section class="scene new-note" aria-label="Try a pitch the recording did not contain">
+      <section inert class="scene new-note" aria-label="Try a pitch the recording did not contain">
         <h2>Now change the pitch.</h2>
         <p>Yoink can play a note it never heard.</p>
         <div role="group" aria-label="Change the pitch">
@@ -122,7 +122,7 @@
     <button id="ambience" aria-pressed="false" aria-label="Turn on sound for the scroll"><svg><use href="#audio"/></svg><span>Sound off</span></button>
     <a id="skip-film" href="#sound">Skip to the instrument</a>
   </div>
-    <div class="theater">
+    <div class="theater" inert>
       <div class="intro">
         <h2 class="lab-title" id="sound-title"><span>One note.</span><br> <em>11 keys.</em></h2>
         <p aria-live="polite" aria-atomic="true">Play the glass. Save the instrument as a skill for Codex or Claude Code.</p>
@@ -135,7 +135,7 @@
       <div class="tip"><svg><use href="#hand"/></svg><span>Play the glass</span></div>
     </div>
     </div>
-  <div class="desk sound-panel" data-show="sound">
+  <div inert class="desk sound-panel" data-show="sound">
     <div class="console">
       <button id="hear-source"><span class="dot"><svg><use href="#play"/></svg></span>Original</button>
       <canvas id="wave" width="800" height="136" aria-hidden="true"></canvas>
@@ -169,17 +169,17 @@
     <div class="prompt"><span id="ask-motion" data-files="proof/motion/practice.json">Yoink the way this snaps back. Match the turn.</span><button data-copy="#ask-motion" aria-label="Copy the motion prompt"><svg><use href="#copy"/></svg><span aria-live="polite">Copy prompt</span></button></div>
   </div>
     <div class="theater">
-      <div class="intro">
+      <div class="intro" inert>
         <h2 class="lab-title" id="motion-title"><span>Keep the</span><br> <em>bounce.</em></h2>
         <p aria-live="polite" aria-atomic="true">We put the same spring in a wave of glass. Drag it, let go, then grab it again.</p>
         <button class="tour" aria-pressed="false"><svg><use href="#redo"/></svg><span>Compare turns</span></button>
       </div>
-    <div class="stage motion" data-show="motion">
+    <div inert class="stage motion" data-show="motion">
       <button id="ribbon" aria-label="Drag and release the wave, or press to reverse it"></button>
       <div class="tip"><svg><use href="#hand"/></svg><span>Drag and release</span></div>
     </div>
     </div>
-  <div class="desk motion-panel" data-show="motion">
+  <div inert class="desk motion-panel" data-show="motion">
     <div class="console">
       <button id="reverse"><span class="dot"><svg><use href="#redo"/></svg></span>Reverse</button>
       <canvas id="curve" width="750" height="114" aria-label="Reference positions and the fitted curve"></canvas>
@@ -205,12 +205,12 @@
     <div class="prompt"><span id="ask-color" data-files="assets/color/before.png assets/color/after.png assets/color/betta.webp">Yoink this look. Apply it to a different shot.</span><button data-copy="#ask-color" aria-label="Copy the color prompt"><svg><use href="#copy"/></svg><span aria-live="polite">Copy prompt</span></button></div>
   </div>
     <div class="theater">
-      <div class="intro">
+      <div class="intro" inert>
         <h2 class="lab-title" id="color-title"><span>Give it</span><br> <em>to a fish.</em></h2>
         <p aria-live="polite" aria-atomic="true">Drag to compare. Save the look to use it on your own footage.</p>
         <button class="tour" aria-pressed="false"><svg><use href="#redo"/></svg><span>See the transfer</span></button>
       </div>
-    <div class="stage color" data-show="color">
+    <div inert class="stage color" data-show="color">
       <div id="grade-view">
         <div id="plate">
           <img src="assets/color/betta.webp" loading="lazy" alt="" width="1536" height="864">
@@ -221,7 +221,7 @@
       </div>
     </div>
     </div>
-  <div class="desk color-panel" data-show="color">
+  <div inert class="desk color-panel" data-show="color">
     <div class="console">
       <button id="swim" aria-label="Play the shot"><span class="dot"><svg><use href="#play"/></svg></span></button>
       <button id="view-pair" aria-pressed="false"><img alt="" width="78" height="46" loading="lazy" src="assets/color/before.png">Reference</button>
@@ -244,14 +244,14 @@
     <div class="edit">
       <h2 id="taste-title">Can it copy<br> <em>your taste?</em></h2>
       <div class="briefs">
-        <p class="prologue">Show Yoink the cover you chose and the one you turned down. The difference tells it what you’ll fight for.</p>
+        <p class="prologue">You like the type on one cover and the crop on the other. Which matters more?</p>
         <p id="brief">Pick the record cover you’d release. After five or six choices, Yoink will predict your next one.</p>
       </div>
       <div class="decision" aria-live="polite" aria-atomic="true">
         <span id="verdict">Which would you press?</span>
         <p id="why"></p>
       </div>
-      <div class="amend">
+      <div class="amend" inert>
         <button id="undo" disabled><svg><use href="#back"/></svg>Undo</button>
         <button id="another">Too close to call</button>
         <button id="restart" hidden><svg><use href="#redo"/></svg>Start over</button>
@@ -262,7 +262,7 @@
         <button id="show-rule">See the choices <svg><use href="#arrow"/></svg></button>
       </div>
     </div>
-    <div class="turntable" role="group" aria-label="Choose a cover">
+    <div class="turntable" inert role="group" aria-label="Choose a cover">
       <div class="vinyl" aria-hidden="true"><i>yoink</i></div>
       <div class="sleeve" id="master-sleeve" aria-hidden="true"><canvas width="1200" height="1200"></canvas></div>
       <button class="sleeve" id="left-cover" disabled>
@@ -418,15 +418,22 @@
   <button class="dismiss" aria-label="Close installation"><svg><use href="#close"/></svg></button>
   <p class="eyebrow">All 12 skills · MIT</p>
   <h2 id="setup-title">Install Yoink</h2>
-  <p>Paste this into the agent you use for your project.</p>
-  <p id="setup-prompt">Install the 12 skills from https://github.com/CruecialCode/yoink-skills for this agent in this project. Check the source, preserve my edits and run yoink-setup. Show me one working example.</p>
-  <button class="install" data-copy="#setup-prompt"><svg><use href="#copy"/></svg><span aria-live="polite">Copy setup prompt</span></button>
-  <details>
-    <summary>Use a terminal</summary>
-    <p>Run this from your project folder. Pick your agent when prompted.</p>
-    <code id="command">npx skills add CruecialCode/yoink-skills --skill '*'</code>
-    <button class="install" data-copy="#command"><svg><use href="#copy"/></svg><span aria-live="polite">Copy command</span></button>
-  </details>
+  <div class="method" role="radiogroup" aria-label="Installation method">
+    <label><input type="radio" name="method" value="agent" checked>Agent prompt</label>
+    <label><input type="radio" name="method" value="terminal">Terminal</label>
+  </div>
+  <div class="instructions">
+    <div>
+      <p>Paste into Codex or Claude Code.</p>
+      <p id="setup-prompt">Install the 12 skills from https://github.com/<wbr><span>CruecialCode/yoink-skills</span> for this agent in this project. Check the source, preserve my edits and run yoink-setup. Show me one working example.</p>
+      <button class="install" data-copy="#setup-prompt"><svg><use href="#copy"/></svg><span aria-live="polite">Copy setup prompt</span></button>
+    </div>
+    <div>
+      <p>Run in your project folder. Pick your agent.</p>
+      <code id="command">npx skills add <span>CruecialCode/yoink-skills</span> <span>--skill '*'</span></code>
+      <button class="install" data-copy="#command"><svg><use href="#copy"/></svg><span aria-live="polite">Copy command</span></button>
+    </div>
+  </div>
   <div class="manual">
     <a href="https://github.com/CruecialCode/yoink-skills/releases/latest/download/yoink-skills.zip">Download ZIP <svg><use href="#save"/></svg></a>
     <a href="https://github.com/CruecialCode/yoink-skills/tree/main/skills/yoink-setup/references/install.md" target="_blank" rel="noopener">Install guide <svg><use href="#arrow"/></svg></a>

@@ -68,9 +68,9 @@ export function sequence({ hearing, notice, strike }) {
     sound = $('#ambience');
   const match = onGlass(shot, strike);
   const spans = [
-    [10, 56],
-    [66, 170],
-    [202, 298]
+    [26, 53],
+    [68, 165],
+    [202, 294]
   ];
   // These exposures follow the bird's action, then the keys' speed across the screen.
   // In the final 108 frames a key center must still hit that key when detail arrives.
@@ -183,19 +183,12 @@ export function sequence({ hearing, notice, strike }) {
     shot.style.setProperty('--edge', 9 * dolly + '%');
     shade.style.opacity = String(1 - dolly);
     shade.style.setProperty('--side', ramp(n, 48, 79) * (1 - ramp(n, 165, 196)));
-    cinema.style.setProperty('--fade', 1 - ramp(n, 2, 12));
-    title.inert = n >= 12;
-    sound.inert = n >= 365;
-    sound.style.opacity = String(1 - ramp(n, 342, 365));
+    title.inert = n >= 15;
+    sound.inert = n >= 357;
     for (const [i, scene] of scenes.entries()) {
       const [a, b] = spans[i];
-      const width = i ? 16 : 8;
-      const up = ramp(n, a, a + width),
-        out = ramp(n, b - width, b);
-      const opacity = up * (1 - out);
-      if (scene.inert !== opacity < 0.63) scene.inert = opacity < 0.63;
-      scene.style.opacity = String(opacity);
-      scene.style.transform = 'translate3d(0,' + (1 - up - out) * 38 + 'px,0)';
+      const outside = n < a || n > b;
+      if (scene.inert !== outside) scene.inert = outside;
     }
   }
 

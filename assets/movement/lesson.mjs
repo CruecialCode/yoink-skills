@@ -359,6 +359,7 @@ export async function activate({ notice, demo, reduce, startCopy, stopCopy, reme
     if (el.getClientRects().length && !pose && !drag) render();
   }).observe(el);
   function paint() {
+    if (drag || tour.length) return;
     if (!reduce.matches) release(-1.55, 1.2);
     else render();
   }
@@ -378,6 +379,8 @@ export async function activate({ notice, demo, reduce, startCopy, stopCopy, reme
     return { ms, good, bad, turn: (a - target) / 63, other: (b - target) / 63 };
   });
   function scrub(progress) {
+    if (drag || tour.length) return;
+    if (pose) stop();
     const i = Math.round(
       progress < 0.55 ? (12 * progress) / 0.55 : 12 + ((progress - 0.55) / 0.45) * (frames.length - 13)
     );
@@ -385,7 +388,8 @@ export async function activate({ notice, demo, reduce, startCopy, stopCopy, reme
     carried.textContent = f.good.toFixed(2) + ' pt';
     reset.textContent = f.bad.toFixed(2) + ' pt';
     get('time-turn').textContent = f.ms + ' ms';
-    render(f.turn, Math.sin(progress * Math.PI) * 0.4, progress * 3.2 - 1.2, f.other);
+    rolling = f.turn;
+    render(rolling, Math.sin(progress * Math.PI) * 0.4, progress * 3.2 - 1.2, f.other);
   }
   scrub(1);
   return { stop, perform, paint, scrub };

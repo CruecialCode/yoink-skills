@@ -74,9 +74,12 @@ export function wireKeys(el, { strike, hover, hit = hitKey }) {
     button.setAttribute('aria-label', 'Play key ' + (i + 1) + ', ' + legends[i]);
     button.setAttribute('aria-keyshortcuts', legends[i]);
     // Give each key its own focus and tap bounds, even without polygon clipping.
-    const xs = key.face.map(([x]) => x), ys = key.face.map(([, y]) => y);
-    const left = Math.min(...xs), top = Math.min(...ys);
-    const width = Math.max(...xs) - left, height = Math.max(...ys) - top;
+    const xs = key.face.map(([x]) => x),
+      ys = key.face.map(([, y]) => y);
+    const left = Math.min(...xs),
+      top = Math.min(...ys);
+    const width = Math.max(...xs) - left,
+      height = Math.max(...ys) - top;
     const points = key.face.map(([x, y]) => percent((x - left) / width) + ' ' + percent((y - top) / height));
     Object.assign(button.style, {
       left: percent(left),

@@ -49,7 +49,18 @@ async function session(t, extra = [], hash = '#sound') {
       return nativeStart.apply(this,args);
     };
     true`);
-  return { browser, p, errors, requests, run, until, click };
+  const tap = async (selector, u) => {
+    const r = await run(`document.querySelector('${selector}').getBoundingClientRect().toJSON()`);
+    for (const type of ['mousePressed', 'mouseReleased'])
+      await p.send('Input.dispatchMouseEvent', {
+        type,
+        x: r.x + u * r.width,
+        y: r.y + r.height / 2,
+        button: 'left',
+        clickCount: 1
+      });
+  };
+  return { browser, p, errors, requests, run, until, click, tap };
 }
 
 test('blind comparison aligns RMS without boosting either recording', () => {
@@ -226,9 +237,13 @@ test(
     const { browser, p, run, click, until, errors } = await session(t, ['--enable-unsafe-swiftshader']);
     const waitForDownload = await downloads(browser, cwd);
     await click('[data-choose=motion]');
-    await until('document.querySelector(".motion-panel .caption").textContent.includes("0.28")');
+    await until(
+      'document.querySelector(".motion-panel .caption").textContent.includes("0.28") && !document.querySelector("#kinetic .tour").closest("[inert]")'
+    );
     await click('[data-topic=motion] .tour');
+    assert.equal(await run('document.querySelector("#kinetic .tour").ariaPressed'), 'true');
     await click('[data-topic=motion] .tour');
+    assert.equal(await run('document.querySelector("#kinetic .tour").ariaPressed'), 'false');
     assert.equal(await run('document.querySelector("#carry").getAttribute("aria-checked")'), 'true');
     await click('#carry');
     assert.ok(await run('document.querySelector(".motion-panel .caption").textContent.includes("75.47")'));
@@ -283,7 +298,7 @@ test(
   { skip: !findChrome() },
   async (t) => {
     const { cwd, file, put } = sandbox(t);
-    const { browser, p, run, click, until, errors, requests } = await session(t, [
+    const { browser, p, run, click, tap, until, errors, requests } = await session(t, [
       '--enable-unsafe-swiftshader'
     ]);
     const waitForDownload = await downloads(browser, cwd);
@@ -297,16 +312,8 @@ test(
     await click('#swim');
     await click('#view-pair');
     await until('document.querySelector("#view-pair").ariaPressed==="true"');
-    const rect = await run('document.querySelector("#split").getBoundingClientRect().toJSON()');
     const drag = async (fraction) => {
-      for (const type of ['mousePressed', 'mouseReleased'])
-        await p.send('Input.dispatchMouseEvent', {
-          type,
-          x: rect.x + rect.width * fraction,
-          y: rect.y + rect.height / 2,
-          button: 'left',
-          clickCount: 1
-        });
+      await tap('#split', fraction);
       return run('Number(document.querySelector("#split").value)');
     };
     assert.ok((await drag(0.85)) > 81);
@@ -482,6 +489,18 @@ test(
     assert.equal(await run(studio + '.inert'), true);
     await click('header [data-install]');
     assert.ok(await run('document.querySelector("#setup").open'));
+    const copyPosition = () =>
+      run(`[...document.querySelectorAll('#setup [data-copy]')]
+      .filter(button => getComputedStyle(button).visibility === 'visible')
+      .map(button => [button.dataset.copy, button.getBoundingClientRect().y])`);
+    const [[agent, y]] = await copyPosition();
+    assert.equal(agent, '#setup-prompt');
+    await click('#setup input[value=terminal]');
+    assert.deepEqual(await copyPosition(), [['#command', y]]);
+    assert.equal(
+      await run('document.querySelector("#command").textContent'),
+      "npx skills add CruecialCode/yoink-skills --skill '*'"
+    );
     await click('#setup .dismiss');
     const scrub = (pos) =>
       run(
@@ -516,6 +535,32 @@ test(
     await click('#skip-film');
     await until('!' + studio + '.inert');
     assert.equal(await run('location.hash'), '#sound');
+    assert.deepEqual(errors, []);
+  }
+);
+
+test(
+  'stopping mid-scroll leaves legible controls and both studies respond before their final pose',
+  { skip: !findChrome() },
+  async (t) => {
+    const { tap, run, until, errors } = await session(t, [], '');
+    const stop = (anchor, fraction) =>
+      run(`{const a=document.querySelector('${anchor}');
+        scrollTo(0, a.getBoundingClientRect().top + scrollY - a.offsetTop * (1 - ${fraction})); true}`);
+    await stop('#sound', 0.525);
+    await until('getComputedStyle(document.querySelector(".new-note")).opacity==="1"');
+    await stop('#motion', 0.32);
+    await until('document.querySelector(".motion-study b").textContent.length>0');
+    await tap('#ribbon', 0.5);
+    await until('document.querySelector(".motion .tip.away")!==null');
+    await stop('#color', 0.21);
+    await until('document.querySelector("#plate.pair")!==null');
+    await tap('#split', 0.15);
+    await until('Number(document.querySelector("#split").value)<19');
+    await stop('#taste', 0.9);
+    await until('getComputedStyle(document.querySelector("#left-cover")).visibility==="visible"');
+    await stop('#taste', 0.15);
+    await until('getComputedStyle(document.querySelector("#left-cover")).visibility==="hidden"');
     assert.deepEqual(errors, []);
   }
 );

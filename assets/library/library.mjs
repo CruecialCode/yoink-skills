@@ -162,8 +162,5 @@ export function library() {
   });
   choose(index);
   compact.addEventListener('change', () => choose(index));
-  get('setup').addEventListener('close', () => {
-    clear.forEach((fn) => fn());
-    get('setup').querySelector('details').open = false;
-  });
+  get('setup').addEventListener('close', () => clear.forEach((fn) => fn()));
 }

@@ -25,7 +25,6 @@ nav [href="#taste"] { --nav-color: #ffc96a }
 .landing { position: absolute; top: var(--run); left: 0; outline: none }
 .room { position: sticky; top: 0; min-height: 100svh; padding-top: var(--bar) }
 .cinema {
-  --fade: 1;
   position: absolute;
   inset: 0;
   height: 100svh;
@@ -74,7 +73,6 @@ nav [href="#taste"] { --nav-color: #ffc96a }
   left: var(--frame);
   transform: translateY(-50%);
   width: 45%;
-  opacity: var(--fade);
   pointer-events: none;
 }
 .opening h2 {
@@ -112,7 +110,7 @@ nav [href="#taste"] { --nav-color: #ffc96a }
   color: #f3eee7;
   text-shadow: 0 1px 12px #000;
 }
-.scroll-hint { left: var(--frame); opacity: var(--fade); pointer-events: none }
+.scroll-hint { left: var(--frame); pointer-events: none }
 .scroll-hint svg { color: var(--hot); width: 1.4em; height: 1.4em }
 #ambience { right: var(--frame); justify-content: end }
 #ambience[aria-pressed="true"] svg { color: #ff7a37 }
@@ -124,7 +122,6 @@ nav [href="#taste"] { --nav-color: #ffc96a }
   left: var(--frame);
   width: min(36vw,725px);
   translate: 0 -50%;
-  opacity: 0;
   text-shadow: 0 1px 16px #0006,0 3px 40px #0006;
   font-size: clamp(15px,min(1.23vw,2.35svh),25px);
 }
@@ -174,17 +171,22 @@ nav [href="#taste"] { --nav-color: #ffc96a }
 .new-note [role="group"] { padding:.5em; max-width:23em; border-radius:4em }
 .new-note [role="group"] button { font-size:.98em }
 .new-note [role="group"] [data-step="-5"] { flex:1.42 }
-.room>.desk,.room .intro,#steal .sound { opacity:var(--reveal,0) }
+/* The scroll can stop on any image. The controls always finish arriving. */
+.opening,.scroll-hint,#ambience,.prelude,.intro,.desk { transition:opacity .14s }
+.opening[inert],.opening[inert]~.scroll-hint,#ambience[inert],
+.prelude[inert],.intro[inert],.theater[inert] .intro,.desk[inert],
+.theater[inert] .tip,.intro[inert]+.stage .tip { opacity:0 }
+.scene { transform:translateY(0); transition:opacity .14s,transform .24s cubic-bezier(.23,.87,.29,1) }
+.scene[inert] { opacity:0; transform:translateY(1.4em) }
+#steal .sound { opacity:var(--reveal,0) }
 .motion { scale:calc(.9 + var(--reveal,0) * .1); translate:calc((1 - var(--reveal,0)) * 3vw) 0 }
 #steal .intro,#steal .desk { z-index:6 }
 #steal .cinema { background:transparent }
 #steal .room::before { content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; background:#030507; opacity:calc(1 - var(--reveal,0)) }
 #steal .cinema:has(.playable) { pointer-events:none }
 #steal .cinema:has(.playable) #ambience { pointer-events:auto }
-.room:has(.prelude) .tip:not(.away) { opacity:var(--reveal,0) }
 .prelude {
   top: calc(46svh + var(--bar)/2);
-  opacity:clamp(0,(.97 - var(--enter,0))*5,1);
   z-index:2;
   width:min(42vw,920px);
 }
@@ -262,7 +264,7 @@ nav [href="#taste"] { --nav-color: #ffc96a }
 @media (max-width:449px) {
   nav { gap:1.85em }
   nav svg { display:none }
-  nav [aria-current] { color:var(--nav-color,#ff8148) }
+  nav a[aria-current] { color:var(--nav-color,#ff8148) }
   .prelude { top:calc(var(--bar) + 1.5em) }
 }
 @media (max-width:370px) {

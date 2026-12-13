@@ -61,8 +61,13 @@ const job = spawnSync(
     'yuv420p',
     '-vcodec',
     'libx264',
+    // The browser visits each sample separately. Bound each seek to six frames.
+    '-g',
+    '6',
+    '-bf',
+    '0',
     '-crf',
-    '14',
+    '12',
     '-movflags',
     '+faststart',
     process.argv[2] || 'bead.mp4'

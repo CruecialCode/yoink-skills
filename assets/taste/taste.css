@@ -27,12 +27,10 @@
 .edit p { text-wrap:pretty; font-weight:425; line-height:1.4; color:#e1dad2 }
 .briefs { display:grid }
 .briefs p { grid-area:1/1 }
-.prologue { opacity:clamp(0,1 - var(--open) * 2,1) }
-#brief,.decision,.amend { opacity:clamp(0,(var(--open) - .45) * 2,1) }
+.prologue { visibility:hidden }
+.press:not(.finished):has(.turntable[inert]) .prologue { visibility:visible }
+.press:not(.finished):has(.turntable[inert]) :is(#brief,.decision,.amend,.sleeve span) { visibility:hidden }
 :is(#brief,.prologue) { max-width:19em; margin-top:1.5em; font-size:clamp(17px,1.38vw,27px); min-height:4.35em }
-.give { opacity:var(--open) }
-.finished #brief { opacity:1 }
-.finished .prologue { visibility:hidden }
 .decision { margin-top:2.35em; font-size:clamp(15px,1.2vw,24px) }
 #verdict { font-size:1.24em; font-weight:560; letter-spacing:-.035em }
 #why { max-width:23em; min-height:2.8em; margin:.38em 0 }
@@ -51,6 +49,7 @@
   margin-bottom:1.45em;
   transform-style:preserve-3d;
   perspective:130vw;
+  perspective-origin:27% 50%;
   user-select:none;
   -webkit-user-select:none;
 }
@@ -68,7 +67,7 @@
   opacity:0;
 }
 .sleeve:disabled { opacity:1 }
-.press.ready .sleeve { pointer-events:auto }
+.press.ready .sleeve { pointer-events:auto; opacity:1 }
 .sleeve canvas { width:100%; height:100%; display:block; border-radius:inherit }
 .sleeve::after,.sleeve::before {
   content:"";
@@ -98,7 +97,6 @@
   border-radius:50%;
   border:1px solid #ffe9ce60;
   color:var(--paper);
-  opacity:var(--open);
   transition:color .23s,background .23s;
 }
 .sleeve:focus-visible span,.sleeve:enabled:hover span { background:var(--paper); color:#130e0c }
@@ -107,17 +105,19 @@
 }
 .sleeve:enabled:active { scale:1 }
 #master-sleeve { position:absolute; z-index:2; pointer-events:none }
-.ready #master-sleeve { opacity:clamp(0,2.32 - var(--open) * 3.48,1) }
-.finished #master-sleeve { display:none }
+.press:is(.finished,.turned) #master-sleeve,
+.press:not(.finished,.turned) #left-cover { visibility:hidden }
+.finished .turntable { --turn:180deg }
+#left-cover { --side:-180deg }
 #left-cover,#master-sleeve {
   z-index:1;
-  transform:translateX(calc(var(--slip) * 27%)) rotate(calc(var(--slip) * -6deg)) scale(calc(1 + var(--slip) * .38));
+  transform:translateX(calc(var(--slip) * 27%)) rotate(calc(var(--slip) * -6deg))
+    translateZ(calc(sin(var(--turn)) * var(--size) * .64))
+    scale(calc(1 + var(--slip) * .38)) rotateY(calc(var(--turn) + var(--side,0deg)));
 }
 #right-cover {
   transform:translateX(calc(var(--slip) * -71%)) rotate(calc(var(--slip) * 3deg));
 }
-.ready #left-cover,.ready #right-cover { opacity:clamp(0,(var(--open) - .45) * 2.9,1) }
-.finished[data-winner] #left-cover { opacity:1 }
 .vinyl {
   --radius:calc(var(--size) * 1.295);
   position:absolute;
@@ -149,8 +149,8 @@
 .vinyl i { margin-top:-8%; font-style:normal; font-size:calc(var(--size)*.052); letter-spacing:-.085em; color:#ff672c; font-weight:880 }
 .vinyl::after { content:""; width:2.7%;aspect-ratio:1;background:#130c08;border-radius:50%;box-shadow:1px 1px 1px #913506 }
 .finished .sleeve { pointer-events:none }
+.finished { --open:1 !important }
 .finished[data-winner] { --open:0 !important }
-.finished[data-winner] :is(.decision,.give,.amend) { opacity:1 }
 .finished[data-winner="B"] #left-cover,.finished[data-winner="A"] #right-cover { visibility:hidden }
 .finished[data-winner="B"] #right-cover { opacity:1; transform:translateX(-80.8%) rotate(-6deg) scale(1.38) }
 #decisions { max-height:88svh; overflow:auto }

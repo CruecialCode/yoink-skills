@@ -118,7 +118,23 @@
   .book[aria-pressed=false] .cover,.book[aria-pressed=true] .edge {display:none}
   .book[aria-pressed=true] {width:40cqw}
 }
-#setup-prompt, #command {
+#setup .method {
+  display:flex; gap:4px; padding:4px; margin-top:1.36em;
+  background:#09080799; border-radius:4em;
+}
+.method label {
+  flex:1; position:relative; display:grid; place-items:center; min-height:42px;
+  color:var(--dim); border-radius:inherit; font-weight:520;
+}
+.method input { position:absolute; inset:0; margin:0; width:100%; height:100%; opacity:0; cursor:pointer }
+.method label:has(:checked) { background:#37322e; box-shadow:inset 0 0 0 1px #fff2; color:var(--paper) }
+.method label:has(:focus-visible) { outline:2px solid #ffa253 }
+.instructions { display:grid }
+.instructions>div { grid-area:1/1; display:grid; grid-template-rows:auto 1fr auto; gap:1em; padding-block:1em; min-width:0 }
+.instructions p { margin:0 }
+.method:has([value="agent"]:checked)+.instructions>div:last-child,
+.method:has([value="terminal"]:checked)+.instructions>div:first-child { visibility:hidden }
+#setup-prompt,#command {
   background:#0c090880;
   border:1px solid var(--line);
   border-radius:16px;
@@ -128,18 +144,31 @@
   color:var(--paper);
   font-weight:430;
 }
-#setup .install { width:100% }
-#setup details {
-  border-block:1px solid var(--line);
-  margin:1.7em 0 1.34em;
-}
-#setup summary { padding:1.06em 0; cursor:pointer }
-#setup details p { margin:0 0 1em }
-#command { display:block; font: .93em/1.6 ui-monospace,monospace; letter-spacing:-.03em; margin-bottom:1em }
-#setup details[open] { padding-bottom:1em }
+#setup-prompt span,#command span { white-space:nowrap }
+#command { display:block; align-content:center; font: .93em/1.6 ui-monospace,monospace; letter-spacing:-.03em }
+#setup .install { width:100%; min-height:44px }
 #setup .manual { display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px }
 #setup .manual a { text-decoration:none; font-size:.96em; color:var(--dim); min-height:36px }
 #setup .manual a:hover { color:var(--paper) }
+@media (max-height:680px) {
+  #setup { padding:20px; font-size:14px; max-height:96dvh }
+  #setup .eyebrow { margin-bottom:.7em }
+  #setup .dismiss { top:10px; right:10px }
+  #setup .method { margin-top:.85em }
+  .instructions>div { gap:.76em; padding-block:.8em }
+}
+@media (max-height:440px) and (min-width:460px) {
+  #setup[open] {
+    display:grid; grid-template-columns:32% minmax(0,1fr); column-gap:1.3em;
+    width:min(96vw,760px); padding:16px; align-items:start;
+  }
+  #setup h2 { font-size:clamp(23px,4.4vw,32px); margin:0 }
+  #setup .method { flex-direction:column; border-radius:24px }
+  #setup .instructions { grid-area:1/2/5; align-self:stretch }
+  #setup .instructions>div { padding:0; gap:.56em }
+  #setup .instructions p:first-child { padding-right:2.5em; align-content:center; min-height:2.5em }
+  #setup .manual { flex-direction:column; align-items:start; margin-top:.6em; gap:0 }
+}
 @media(max-width:1180px) {
   #skills { grid-template-columns:1fr 1.54fr; column-gap:4vw; row-gap:2em; padding-block:7vw }
   .selection { padding-top:1.5em }

@@ -57,8 +57,8 @@ const chapters = [...document.querySelectorAll('.journey')].map((root) => {
       ear.reference(take);
     }
   };
-  const panels = [room.querySelector('.theater'), room.querySelector('.desk')];
   const prelude = room.querySelector('.prelude');
+  const panels = [room.querySelector(prelude ? '.intro' : '.theater'), room.querySelector('.desk')];
   const landing = root.querySelector('.landing');
   let lesson,
     loaded = false,
@@ -75,6 +75,7 @@ const chapters = [...document.querySelectorAll('.journey')].map((root) => {
       }
       if (name === 'motion') lesson = await import('./movement/lesson.mjs').then((m) => m.activate(host));
       if (name === 'color') lesson = await import('./color/lesson.mjs').then((m) => m.activate(host));
+      if (prelude) room.querySelector('.stage').inert = false;
       demo.onclick = () => lesson.perform();
       demo.disabled = lesson.ready === false;
       last = -1;
@@ -101,7 +102,7 @@ const chapters = [...document.querySelectorAll('.journey')].map((root) => {
     const progress = still
       ? 1
       : Math.max(0, Math.min(1, -top / Math.max(1, landing.offsetTop * (name === 'sound' ? 0.903 : 0.963))));
-    const open = progress === 1;
+    const open = prelude ? progress >= 0.9 : progress === 1;
     const live = open && visible && bottom > innerHeight * 0.16;
     if (prelude && live && !active && !still && last >= 0 && last < 1) lesson?.scrub(1);
     if (live !== active) {
@@ -111,12 +112,11 @@ const chapters = [...document.querySelectorAll('.journey')].map((root) => {
     }
     if (last !== progress || force) {
       const reveal =
-        name === 'sound' ? draw(progress, still, force) : Math.max(0, Math.min(1, (progress - 0.8) * 5));
+        name === 'sound' ? draw(progress, still, force) : Math.max(0, Math.min(1, (progress - 0.8) * 10));
       room.style.setProperty('--reveal', reveal);
-      room.style.setProperty('--enter', Math.min(1, progress / 0.8));
-      for (const el of panels) el.inert = name === 'sound' ? reveal < 0.55 : !open;
+      for (const el of panels) el.inert = prelude ? !open : reveal < 0.55;
       if (prelude) {
-        prelude.inert = !still && progress > 0.71;
+        prelude.inert = !still && progress > 0.8;
         if (!still && !open) lesson?.scrub(Math.min(1, progress / 0.83));
       }
       last = progress;
@@ -199,9 +199,14 @@ function record(still) {
   }
   const f = still ? 1 : Math.max(0, Math.min(1, -top / Math.max(1, $('#taste').offsetTop * 0.9)));
   if (unfold !== f) {
-    press.style.setProperty('--open', f * f * (3 - 2 * f));
-    press.querySelector('.turntable').inert = f < 0.96;
-    press.querySelector('.amend').inert = f < 0.96 && !press.classList.contains('finished');
+    const pose = Math.round(f * 24) / 24;
+    const opening = pose * pose * (3 - 2 * pose);
+    const angle = Math.max(0, Math.min(180, (opening - 0.3) * 360));
+    press.style.setProperty('--open', opening);
+    press.style.setProperty('--turn', angle + 'deg');
+    press.classList.toggle('turned', angle >= 90);
+    press.querySelector('.turntable').inert = f < 0.8;
+    press.querySelector('.amend').inert = f < 0.8 && !press.classList.contains('finished');
     unfold = f;
   }
   return top < innerHeight * 0.37 && bottom > innerHeight * 0.37;
