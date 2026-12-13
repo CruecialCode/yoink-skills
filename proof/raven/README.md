@@ -31,6 +31,6 @@ We used Absurd for the design studies and Higgsfield for motion. The page steps 
 
 If the next video frame is late, the page can use [32 poses from the same shot](../../assets/film/poses.avif). Half the poses cover the last camera move. They’re closer together where a finger would most easily slip from one key to the next. The same key map follows whichever frame is visible.
 
-To try that version, block the two MP4 files under §assets/film/§ in your browser and reload. The [page tests](../../release-tests/page.test.mjs) also force a decode failure and compare a tap in the shot to the note on the finished instrument.
+To try that version, block the two MP4 files under `assets/film/` in your browser and reload. The [page tests](../../release-tests/page.test.mjs) also force a decode failure and compare a tap in the shot to the note on the finished instrument.
 
 [How to design a creature from a real animal](../../skills/yoink-design/references/creature.md)

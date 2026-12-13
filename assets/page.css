@@ -279,7 +279,6 @@ body:has(dialog[open]) { overflow: hidden }
   .intro { margin: 0; padding-top: 1.5em; text-align: center }
   .lab-title { font-size: min(10.5vw,92px); line-height: 1.03; margin: 0 }
   .lab-title br { display: none }
-  .lab-title em { margin-left: .19em }
   .intro p { max-width: 22em; min-height: 2.72em; margin: .92em auto 0; font-size: clamp(16px,2.55vw,19px) }
   .tour { position: absolute; top: calc(100% + 56.9vw + 4px); left: 50%; transform: translateX(-50%); white-space: nowrap; z-index: 3 }
   .stage { position: relative; transform: none; top: auto; right: auto; width: 109vw; margin: 0 0 68px }

@@ -39,10 +39,11 @@ nav [href="#taste"] { --nav-color: #ffc96a }
 }
 .shot {
   position: absolute;
-  width: 100%;
+  width: max(100%,calc(var(--cover,100svh) * 16 / 9));
   aspect-ratio: 16 / 9;
   left: 0;
   top: 0;
+  transform: translate3d(calc(50vw - 50%),calc((100svh - 100%) * .42),0);
   transform-origin: 0 0;
   pointer-events: none;
   will-change: transform;
@@ -226,7 +227,11 @@ nav [href="#taste"] { --nav-color: #ffc96a }
   .room:has(.motion-prelude) .stage { translate:0 calc((1 - var(--reveal,0)) * 20svh) }
 }
 @media (max-width:900px) and (orientation:portrait) {
-  .shot { mask-image:linear-gradient(transparent,#000 max(14%,var(--edge,0%)),#000 77%,transparent) }
+  .shot {
+    --cover:70svh;
+    transform:translate3d(clamp(calc(100vw - 100%),calc(50vw - 65%),0px),calc((100svh - 100%) * .41),0);
+    mask-image:linear-gradient(transparent,#000 max(14%,var(--edge,0%)),#000 77%,transparent);
+  }
   .opening { left:var(--frame); right:var(--frame); top:auto; bottom:17.8%; width:auto; transform:none }
   .opening h2 { font-size:min(13.2vw,11svh); letter-spacing:-.064em; line-height:1 }
   .opening h2 br,.prelude h2 br { display:none }
@@ -234,6 +239,10 @@ nav [href="#taste"] { --nav-color: #ffc96a }
   .shade { background:linear-gradient(0deg,#020305 0%,#020305ed 13%,#020305aa 30%,transparent 46%,transparent 78%,#020305c9 87%,#020305 100%) }
   .shade::after,.shade::before { display:none }
   .scene,.scene.partials { left:var(--frame); right:var(--frame); width:auto; max-width:550px; top:auto; bottom:13%; translate:none }
+  html:not(.still) .scene::before {
+    content:""; position:absolute; inset:-2.2em -50vw auto; height:10em; z-index:-1; pointer-events:none;
+    background:linear-gradient(transparent,#020305b5 25%,#02030587 62%,transparent);
+  }
   .scene h2,.prelude h2 { font-size:min(9vw,56px); max-width:none }
   .scene p,.prelude p { max-width:26em; font-size:clamp(15px,4vw,20px); margin-top:.7em }
   .composer,.frequencies,.scene [role="group"] { margin-top:1em }
@@ -265,6 +274,8 @@ nav [href="#taste"] { --nav-color: #ffc96a }
   .scroll-hint,#ambience { font-size:13px }
 }
 @media(max-height:680px) and (orientation:portrait) {
+  .shot { --cover:62svh }
+  .shade { background:linear-gradient(0deg,#020305 0%,#020305ed 13%,#020305bd 34%,transparent 42%,transparent 78%,#020305c9 87%,#020305 100%) }
   .scene,.scene.partials { bottom:11.4% }
   .composer,.frequencies { padding:.78em }
   .composer .prompt { margin-top:.5em; padding-top:.5em }
@@ -299,7 +310,7 @@ nav [href="#taste"] { --nav-color: #ffc96a }
 .still .journey::after,.still #ambience,.still .scroll-hint { display:none }
 .still .room { position:relative; padding-top:var(--bar); --reveal:1 }
 .still .cinema { position:relative; height:auto; margin-inline:calc(-1 * var(--frame)); padding-inline:var(--frame) }
-.still .shot { position:relative; width:calc(100% + var(--frame)*2); margin-inline:calc(-1 * var(--frame)) }
+.still .shot { position:relative; width:calc(100% + var(--frame)*2); margin-inline:calc(-1 * var(--frame)); transform:none }
 .still .shade { bottom:auto; height:56.25vw }
 .still .opening { top:min(25vw,43svh); bottom:auto }
 .still .story { display:flex; flex-direction:column; gap:5em; align-items:center; padding:4em 0 }
@@ -328,7 +339,6 @@ nav [href="#taste"] { --nav-color: #ffc96a }
   nav svg,.actions .repo { display:none }
   .lab-title { text-align:left; font-size:min(7.4vw,12svh); line-height:.98 }
   .lab-title br { display:initial }
-  .lab-title em { margin:0 }
   .theater { flex-direction:row; min-height:clamp(232px,54svh,465px); justify-content:start; align-items:center }
   .intro { margin:0; text-align:left; padding:0 }
   .intro p { margin:1em 0; max-width:34vw; font-size:clamp(13px,2.12vw,16px); min-height:0 }

@@ -68,6 +68,11 @@ test(
   async (t) => {
     const { cwd, file, put } = sandbox(t);
     const { browser, p, run, click, until, errors, requests } = await session(t);
+    // Assistive taps may target the center of the button's bounds, ignoring its clip path.
+    const misplaced = `[...document.querySelectorAll('.glass-key')].filter(key => {
+      const r = key.getBoundingClientRect();
+      return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) !== key;
+    }).map(key => key.dataset.key)`;
     const locate = async (i) => {
       const [x, y] = model.keys[i].face[8].map((n, k) => (n + model.keys[i].face[25][k]) / 2);
       const r = await run('document.querySelector(".instrument").getBoundingClientRect().toJSON()');
@@ -96,6 +101,7 @@ test(
 
     await p.setViewport({ width: 390, height: 844, mobile: true });
     await delay(100);
+    assert.deepEqual(await run(misplaced), []);
     await run('notes.length=0');
     for (const [type, key] of [
       ['touchStart', 1],
@@ -155,6 +161,7 @@ test(
     });
     await p.goto(pathToFileURL(file('yoink-instrument/instrument.html')).href);
     await until('document.querySelectorAll(".glass-key").length===11');
+    assert.deepEqual(await run(misplaced), []);
     assert.equal(await run('document.querySelector("#save").disabled'), true);
     await click('[data-key="6"]');
     await delay(220);
@@ -495,8 +502,10 @@ test(
     await click('[data-step="-5"]');
     assert.equal(await run('notes[3][1]===notes[4][1] && notes[4][1]!==notes[5][1]'), true);
     await until(movie + '.currentTime>8 && !' + movie + '.seeking && ' + movie + '.readyState>=2');
+    await until(movie + '.paused && !' + movie + '.hidden');
     await scrub(0.23);
     await until(movie + '.currentTime>1 && ' + movie + '.currentTime<6 && !' + movie + '.seeking');
+    await until(movie + '.paused && !' + movie + '.hidden');
     await scrub(1);
     await until('!' + studio + '.inert');
     await click('[data-key="6"]');

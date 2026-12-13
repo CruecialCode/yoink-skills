@@ -65,6 +65,7 @@ export function wireKeys(el, { strike, hover, hit = hitKey }) {
   });
   el.addEventListener('focusin', (e) => hover(Number(e.target.dataset.key)));
   el.addEventListener('focusout', () => hover(-1));
+  const percent = (n) => n * 100 + '%';
   for (const [i, key] of model.keys.entries()) {
     const button = document.createElement('button');
     button.type = 'button';
@@ -72,8 +73,18 @@ export function wireKeys(el, { strike, hover, hit = hitKey }) {
     button.dataset.key = i;
     button.setAttribute('aria-label', 'Play key ' + (i + 1) + ', ' + legends[i]);
     button.setAttribute('aria-keyshortcuts', legends[i]);
-    button.style.clipPath =
-      'polygon(' + key.face.map(([x, y]) => x * 100 + '% ' + y * 100 + '%').join(',') + ')';
+    // Give each key its own focus and tap bounds, even without polygon clipping.
+    const xs = key.face.map(([x]) => x), ys = key.face.map(([, y]) => y);
+    const left = Math.min(...xs), top = Math.min(...ys);
+    const width = Math.max(...xs) - left, height = Math.max(...ys) - top;
+    const points = key.face.map(([x, y]) => percent((x - left) / width) + ' ' + percent((y - top) / height));
+    Object.assign(button.style, {
+      left: percent(left),
+      top: percent(top),
+      width: percent(width),
+      height: percent(height),
+      clipPath: 'polygon(' + points.join(',') + ')'
+    });
     el.append(button);
   }
   document.addEventListener('keydown', (e) => {

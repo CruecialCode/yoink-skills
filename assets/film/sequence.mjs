@@ -89,6 +89,7 @@ export function sequence({ hearing, notice, strike }) {
     decoded = -1,
     displayed = 0,
     failed = false,
+    primed = false,
     compact;
   function show(force = false) {
     if (compact || cinema.hidden) return;
@@ -127,12 +128,21 @@ export function sequence({ hearing, notice, strike }) {
       movie.src = new URL(small ? 'compact.mp4' : 'score.mp4', import.meta.url).href;
       return;
     }
-    if (!movie.readyState) return;
-    const time = (wanted + 0.25) / 24;
-    if (Math.abs(movie.currentTime - time) < 0.01 && movie.readyState >= 2) return;
-    movie.currentTime = time;
+    if (!movie.readyState || !movie.paused || !wanted) return;
+    // A paused iPhone video can stay at metadata forever. Ask once for a
+    // muted frame behind the still, then give control back to the scroll.
+    if (movie.readyState < 2) {
+      if (primed) return;
+      primed = true;
+      movie.play().then(() => {
+        movie.pause();
+        seek();
+      }, seek);
+      return;
+    }
+    movie.currentTime = (wanted + 0.25) / 24;
   }
-  movie.onloadedmetadata = seek;
+  movie.onloadedmetadata = movie.onloadeddata = seek;
   movie.onseeked = () => {
     decoded = Math.floor(movie.currentTime * 24);
     show();
@@ -151,14 +161,14 @@ export function sequence({ hearing, notice, strike }) {
     const tall = w <= 900 && h > w;
     const dolly = ramp(n, 296, 400);
     const lift = ramp(n, 12, 60);
-    const cover = tall ? mix(h < 680 ? 0.62 : 0.7, 0.78, lift) : 1;
-    const width = Math.max(w, ((h * 16) / 9) * cover);
+    const initial = shot.offsetWidth;
+    const width = tall ? mix(initial, ((h * 16) / 9) * 0.78, lift) : initial;
     const target = tall ? interpolate(centres, n) : 0.5;
     const x = Math.min(0, Math.max(w - width, w * 0.5 - width * target));
     const y = (h - (width * 9) / 16) * (tall ? mix(0.41, -0.12, lift) : 0.42);
     const bounds = base.getBoundingClientRect(),
       origin = cinema.getBoundingClientRect();
-    const scale = mix(width, bounds.width, dolly) / w;
+    const scale = mix(width, bounds.width, dolly) / initial;
     shot.style.transform =
       'translate3d(' +
       mix(x, bounds.left - origin.left, dolly) +
