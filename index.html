@@ -18,6 +18,7 @@
   <link rel="icon" href="skills/yoink/assets/mark.svg" type="image/svg+xml">
   <link rel="preload" href="assets/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/film/first.webp" as="image" fetchpriority="high">
+  <link rel="preload" href="assets/notes/strike.wav" as="fetch" crossorigin>
   <link rel="stylesheet" href="assets/page.css">
   <link rel="stylesheet" href="assets/library/library.css">
   <link rel="stylesheet" href="assets/film/film.css">
@@ -127,7 +128,7 @@
       </div>
     <div class="stage sound" data-show="sound">
       <div class="instrument" role="group" aria-label="Glass instrument. Tap, drag or play the middle row of your keyboard from A to apostrophe.">
-        <img class="poster" fetchpriority="low" width="2048" height="1152" src="assets/notes/hero.webp" alt="Eleven glass keys on two silver rails. The seventh key glows amber.">
+        <img class="poster" fetchpriority="low" width="960" height="540" src="assets/notes/hero.webp" alt="Eleven glass keys on two silver rails. The seventh key glows amber.">
       </div>
       <div class="tip"><svg><use href="#hand"/></svg><span>Play the glass</span></div>
     </div>
@@ -402,6 +403,14 @@
   <p id="held"></p>
   <button id="keep-sleeve" class="install">Save this attempt</button>
   <a href="https://github.com/CruecialCode/yoink-skills/tree/main/proof/taste">Test all 48 rules <svg><use href="#arrow"/></svg></a>
+</dialog>
+<dialog id="postcard" class="panel" aria-label="The postcard drawer built by Codex">
+  <div>
+    <strong>First run in Codex</strong>
+    <a href="https://github.com/CruecialCode/yoink-skills/blob/main/proof/drawer/learned.md">Read its skill <svg><use href="#arrow"/></svg></a>
+    <button class="dismiss" aria-label="Close postcard drawer" autofocus><svg><use href="#close"/></svg></button>
+  </div>
+  <iframe title="Drag the postcard drawer"></iframe>
 </dialog>
 <dialog id="setup" aria-labelledby="setup-title" class="panel">
   <button class="dismiss" aria-label="Close installation"><svg><use href="#close"/></svg></button>

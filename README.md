@@ -28,6 +28,8 @@ Already have a copy? The [offline installer](skills/yoink-setup/references/insta
 
 Give it [these seven releases](skills/yoink/references/releases.json), or run `node skills/yoink/scripts/demo.mjs` in a checkout.
 
+We gave a fresh Codex agent that prompt and those seven measurements. [Try the postcard drawer it built](https://cruecialcode.github.io/yoink-skills/proof/drawer/) · [Read the skill it wrote](proof/drawer/learned.md)
+
 Start with a drawer 100 pixels wide. Let go at 26 pixels. It closes. Now let go at the **same spot** while moving at 200 pixels a second. It opens.
 
 The drawer looks 120 milliseconds ahead. Your hand is at 26. Your motion adds 24. That's exactly halfway. One more try at 190 pixels a second should close it. **That last prediction is the part worth stealing.**

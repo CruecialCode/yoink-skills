@@ -236,6 +236,19 @@ body:has(dialog[open]) { overflow: hidden }
 .panel h2 { font-size: clamp(35px,3vw,48px); font-weight: 510; letter-spacing: -.06em; line-height: 1.04; margin-bottom: .39em }
 .panel p { font-weight: 420; color: var(--dim); text-wrap: pretty; margin: 1em 0 }
 .panel .eyebrow { color: #ff8752; margin: 0 0 1.2em; font-size: .91em; font-weight: 540 }
+#postcard {
+  width: min(96vw,792px);
+  max-width: none;
+  height: min(96dvh,802px);
+  max-height: none;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 21px;
+}
+#postcard > div { display: flex; align-items: center; padding: 0 10px 0 20px; height: 54px; font-size: 14px }
+#postcard a { margin: 0 9px 0 auto; min-height: 44px; gap: .2em }
+#postcard .dismiss { position: static; flex-shrink: 0; outline-offset: -2px }
+#postcard iframe { display: block; width: 100%; height: calc(100% - 54px); border: 0; background: #f6f3e9 }
 .compare { display: grid; grid-template-columns: 1fr 1fr; gap: .8em; margin-top: 1.5em }
 .compare button { background: #ffffff08; border: 1px solid var(--line); min-height: 74px; border-radius: 18px; gap: .78em }
 .compare.verdict { margin-top: .75em }

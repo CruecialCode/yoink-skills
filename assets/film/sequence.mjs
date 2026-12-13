@@ -92,11 +92,18 @@ export function sequence({ hearing, notice, strike }) {
     compact;
   function show(force = false) {
     if (compact || cinema.hidden) return;
-    const nearest = sheet.naturalWidth
-      ? poses.reduce((best, n) => (Math.abs(n - wanted) < Math.abs(best - wanted) ? n : best), 0)
-      : 0;
+    const nearest =
+      sheet.complete && sheet.naturalWidth
+        ? poses.reduce((best, n) => (Math.abs(n - wanted) < Math.abs(best - wanted) ? n : best), 0)
+        : 0;
     const tolerance = nearest >= 300 ? 1 : Math.abs(nearest - wanted) + 4;
-    const video = wanted > 0 && !failed && decoded >= 0 && Math.abs(decoded - wanted) <= tolerance;
+    // Once a pose is on screen, wait for the matching frame. A late frame from
+    // the previous scroll position would make the bird step backwards.
+    const video =
+      wanted > 0 &&
+      !failed &&
+      decoded >= 0 &&
+      (decoded === wanted || (sheet.hidden && Math.abs(decoded - wanted) <= tolerance));
     const n = video ? decoded : nearest;
     movie.hidden = !video;
     sheet.hidden = video || !n;
@@ -107,14 +114,20 @@ export function sequence({ hearing, notice, strike }) {
     if (force || n !== displayed) match(n);
     displayed = n;
   }
-  sheet.onload = () => show();
-  function checkMedia() {
-    if (failed && sheet.complete && !sheet.naturalWidth && !cinema.hidden)
-      notice('The moving image could not load. The examples still work.');
-  }
-  sheet.onerror = checkMedia;
+  sheet.onload = sheet.onerror = () => {
+    show();
+    seek();
+  };
   function seek() {
-    if (failed || movie.seeking || movie.readyState < 1 || cinema.hidden || wanted === decoded) return;
+    if (compact || cinema.hidden || !sheet.complete || movie.seeking || wanted === decoded) return;
+    if (failed) return;
+    if (!movie.src) {
+      const small = innerWidth < 1024 || navigator.connection?.effectiveType === '3g';
+      movie.preload = 'auto';
+      movie.src = new URL(small ? 'compact.mp4' : 'score.mp4', import.meta.url).href;
+      return;
+    }
+    if (!movie.readyState) return;
     const time = (wanted + 0.25) / 24;
     if (Math.abs(movie.currentTime - time) < 0.01 && movie.readyState >= 2) return;
     movie.currentTime = time;
@@ -128,7 +141,8 @@ export function sequence({ hearing, notice, strike }) {
   movie.onerror = () => {
     failed = true;
     show();
-    checkMedia();
+    if (sheet.complete && !sheet.naturalWidth && !cinema.hidden)
+      notice('The moving image could not load. The examples still work.');
   };
 
   function frame(n) {
@@ -204,12 +218,7 @@ export function sequence({ hearing, notice, strike }) {
     const n = Math.round(interpolate(cut, progress));
     if (!cinema.hidden && !force && wanted === n && movie.src) return ramp(n, 371, 401);
     cinema.hidden = false;
-    if (!movie.src && !failed) {
-      const small = innerWidth < 1024 || navigator.connection?.effectiveType === '3g';
-      sheet.src = new URL('poses.avif', import.meta.url).href;
-      movie.preload = 'auto';
-      movie.src = new URL(small ? 'compact.mp4' : 'score.mp4', import.meta.url).href;
-    }
+    if (!sheet.src) sheet.src = new URL('poses.avif', import.meta.url).href;
     frame(n);
     if (wanted !== n) hearing.follow(n / 24);
     wanted = n;

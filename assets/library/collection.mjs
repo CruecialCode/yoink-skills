@@ -2,7 +2,8 @@ export const collection = [
   {
     title: 'Yoink',
     name: 'yoink',
-    origin: 'Seven releases',
+    origin: 'Try the drawer',
+    example: 'proof/drawer/index.html',
     files: 'skills/yoink/references/releases.json',
     prompt:
       'Yoink this drawer. A short flick opens it. A longer pull can close it. Build me one that does the same, then teach my agent how it decides.'

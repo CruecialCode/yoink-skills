@@ -707,3 +707,35 @@ test(
     assert.deepEqual(errors, []);
   }
 );
+
+test(
+  'the first prompt opens a working drawer and the next skill restores its own reference',
+  {
+    skip: !findChrome()
+  },
+  async (t) => {
+    const { run, click, until, errors, requests } = await session(t, [], '#skills');
+    assert.ok(!requests.some(([, url]) => url.includes('/proof/drawer/')));
+    await click('#origin');
+    const frame = 'document.querySelector("#postcard iframe").contentDocument';
+    await until(
+      `document.querySelector("#postcard").open && ${frame}?.querySelector("#decision")?.textContent`
+    );
+    for (const [preset, opens] of [
+      [2, false],
+      [1, true],
+      [3, false]
+    ]) {
+      await run(`${frame}.querySelector("nav button:nth-child(${preset})").click()`);
+      await until(`${frame}.querySelector('#pull').getAttribute('aria-expanded') === '${opens}'`);
+      assert.equal(await run(`${frame}.querySelector('#decision').textContent`), opens ? 'Opens' : 'Closes');
+    }
+    await run(`${frame}.dispatchEvent(new KeyboardEvent('keydown', {key:'Escape'}))`);
+    assert.ok(await run('!document.querySelector("#postcard").open'));
+    await click('#next');
+    assert.ok(
+      await run('document.querySelector("#origin").href.endsWith("/yoink-setup/references/install.md")')
+    );
+    assert.deepEqual(errors, []);
+  }
+);

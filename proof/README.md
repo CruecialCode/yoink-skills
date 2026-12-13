@@ -23,6 +23,8 @@ node proof/replay.mjs
 ## Tests you can change
 
 1. **The drawer.** `node proof/replay.mjs` finds one rule among 3,100 candidates from [seven releases](../skills/yoink/references/releases.json). On 7,569 more simulated releases, position alone missed 1,252. The fitted rule missed none. The simulator has a known answer.
+
+   We gave the public prompt and releases to a fresh Codex agent. [Try its postcard drawer](https://cruecialcode.github.io/yoink-skills/proof/drawer/) and [read the skill it wrote](drawer/learned.md). Run `node proof/drawer/check.cjs` to compare its implementation with the same simulator across 11,429 cases on four other widths. It matched every decision. The artwork, timing and 70 ms velocity sample were the agent’s choices. We adjusted the layout for short screens and pointed the checks at the bundled files.
 2. **The disappearing stack.** `node skills/yoink-ui/scripts/bridge.mjs` moves a real browser pointer through three [gaps](ui/observations.md). Sizing the hover area to each gap held at 176 of 176 positions and delivered each click. A fixed 14 px area collapsed in the 24 px gap and swallowed the button click in the 6 px gap. This is a local reproduction.
 3. **An event sent twice.** `node proof/code/replay.mjs` compares a small listener implementation against Node’s EventEmitter. The case shrinks from 49 actions to five. Among 15,625 sequences, removing the first matching listener caused 38 misses. Removing the last caused zero.
 4. **An editor’s judgment.** Read [the two notices](writing/pair.md) cold. Pick the one that tells a student whether to claim a credit. Change who needs to act. [The corrections](writing/revisions.md) separate the studio policy from the editor’s voice. This exercise has no reader score.

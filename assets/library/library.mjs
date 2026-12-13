@@ -75,18 +75,33 @@ export function library() {
     [...document.querySelectorAll('[data-copy]')].map((b) => [b.dataset.copy, copyButton(b)])
   );
   const compact = matchMedia('(max-width:720px)');
+  const origin = get('origin');
+  const dialog = get('postcard');
+  const frame = dialog.querySelector('iframe');
+  frame.onload = () => {
+    frame.contentDocument?.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && dialog.open) dialog.close();
+    });
+  };
   let index = 0;
+  origin.onclick = (e) => {
+    if (!collection[index].example || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    if (frame.src !== origin.href) frame.src = origin.href;
+    dialog.showModal();
+  };
   function choose(value) {
     const n = collection.length;
     index = (value + n) % n;
     const item = collection[index];
     menu.selectedIndex = index;
-    const origin = get('origin'),
-      ref = item.files.split(' ')[0];
+    const ref = item.files.split(' ')[0];
     origin.querySelector('span').textContent = item.origin;
-    origin.href = ref.endsWith('.md')
-      ? document.querySelector('header .repo').href + '/blob/main/' + ref
-      : ref;
+    origin.href =
+      item.example ||
+      (ref.endsWith('.md') ? document.querySelector('header .repo').href + '/blob/main/' + ref : ref);
+    if (item.example) origin.setAttribute('aria-haspopup', 'dialog');
+    else origin.removeAttribute('aria-haspopup');
     get('read-skill').href =
       'https://github.com/CruecialCode/yoink-skills/blob/main/skills/' + item.name + '/SKILL.md';
     for (let j = 0; j < n; j++) {

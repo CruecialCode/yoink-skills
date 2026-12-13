@@ -52,10 +52,14 @@ function load(entry) {
 const signalToError = (x, y) => round(-10 * Math.log10(errorRatio(x, y)));
 
 // Inspect the rendered sound of the strike independently of its fitted modes.
-function attackHz(samples) {
+const first48ms = 1536; // 32 kHz
+function start(samples) {
   const peak = samples.reduce((p, v) => Math.max(p, Math.abs(v)), 0);
-  const onset = samples.findIndex((x) => Math.abs(x) > peak * 0.025);
-  const bins = spectrum(32768, 1536, (i) => samples[onset + i]); // first 48 ms
+  return samples.findIndex((x) => Math.abs(x) > peak * 0.025);
+}
+function attackHz(samples) {
+  const onset = start(samples);
+  const bins = spectrum(32768, first48ms, (i) => samples[onset + i]);
   return Math.round((bins.indexOf(bins.reduce((p, v) => Math.max(p, v), 0)) * 32000) / 32768);
 }
 
@@ -73,6 +77,10 @@ const rows = manifest.map((entry) => {
   const full = play(patch, 32000);
   const solo = play({ ...patch, modes: patch.modes.slice(0, 1) }, 32000);
   if (!root) {
+    const error = input.map((x, i) => x - full[i]);
+    const energy = (x) => x.reduce((sum, v) => sum + v * v, 0);
+    const onset = start(input);
+    row.attackErrorPercent = round((100 * energy(error.subarray(onset, onset + first48ms))) / energy(error));
     const predicted = patch.modes[0].hz * 2 ** (-5 / 12);
     const original = load({ path: 'check.wav' });
     const measured = analyze(original, 32000)
