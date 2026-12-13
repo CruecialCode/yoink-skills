@@ -29,4 +29,8 @@ Two views of the winning design appear above. They’re generated studies. The s
 
 We used Absurd for the design studies and Higgsfield for motion. The page steps through 408 frames as you scroll. In the last shot, [the browser maps your finger back into the keyboard](../../assets/film/keys.mjs) while the camera is still moving. The first instrument you can touch is the one in the shot.
 
+If the next video frame is late, the page can use [32 poses from the same shot](../../assets/film/poses.avif). Half the poses cover the last camera move. They’re closer together where a finger would most easily slip from one key to the next. The same key map follows whichever frame is visible.
+
+To try that version, block the two MP4 files under §assets/film/§ in your browser and reload. The [page tests](../../release-tests/page.test.mjs) also force a decode failure and compare a tap in the shot to the note on the finished instrument.
+
 [How to design a creature from a real animal](../../skills/yoink-design/references/creature.md)

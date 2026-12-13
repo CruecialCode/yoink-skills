@@ -360,14 +360,16 @@ export function activate({ notice, demo, reduce, startCopy, stopCopy, remember, 
     new ResizeObserver(() => paint()).observe(el);
   }
   for (const button of [demo, source, copy, save, listen]) button.disabled = true;
+  // Give the first playable note the network before loading the 3D instrument.
   local('strike.wav')
     .then((samples) => {
       initial = prepare(samples);
       reference(initial);
       if (!version || !current) setActive(initial);
     })
-    .catch(() => notice('Could not read the included recording. Try your own short note.'));
-  scene().catch(() => notice('The lighting could not load. The keys still play.'));
+    .catch(() => notice('Could not read the included recording. Try your own short note.'))
+    .then(scene)
+    .catch(() => notice('The lighting could not load. The keys still play.'));
   return {
     strike,
     perform,

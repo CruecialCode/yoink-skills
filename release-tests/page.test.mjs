@@ -677,3 +677,33 @@ test(
     assert.deepEqual(errors, []);
   }
 );
+
+test(
+  'a missing movie still lets a visitor scrub and play the note under the pearl',
+  { skip: !findChrome() },
+  async (t) => {
+    const { p, run, until, click, errors } = await session(t, [], '');
+    await run(
+      `(() => { const m = document.querySelector('#film'); m.src='data:video/mp4;base64,AAA='; m.load(); return true; })()`
+    );
+    await until('document.querySelector("#film").error !== null');
+    const scrub = (pos) => run(`scrollTo(0,document.querySelector('#sound').offsetTop*${pos});true`);
+    await scrub(0.85);
+    await until('document.querySelector(".shot.playable") && document.querySelector("#film").hidden');
+    const point = await run(
+      `(()=>{ const r=document.querySelector('.shot').getBoundingClientRect(); return { x:r.x+.58*r.width, y:r.y+.41*r.height }; })()`
+    );
+    for (const type of ['mousePressed', 'mouseReleased'])
+      await p.send('Input.dispatchMouseEvent', { type, ...point, button: 'left', clickCount: 1 });
+    await until('notes.length===1');
+    await scrub(0.39);
+    await until('!document.querySelector(".partials").inert && !document.querySelector(".shot.playable")');
+    await click('[data-choose="sound"]');
+    await until('document.querySelector(".cinema").hidden');
+    await click('[data-key="6"]');
+    const sound = await run('notes');
+    assert.equal(sound.length, 2);
+    assert.deepEqual(sound[0], sound[1]);
+    assert.deepEqual(errors, []);
+  }
+);
