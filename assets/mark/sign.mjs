@@ -72,7 +72,7 @@ export async function signature(options) {
   const paint = () => {
     if (!options.tone) return;
     mark.set(options);
-    host.classList.add('ready');
+    host.classList.replace('loading', 'ready');
     save.disabled = false;
   };
   paint();

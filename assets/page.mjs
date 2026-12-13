@@ -211,6 +211,7 @@ const markObserver = new IntersectionObserver(
   ([entry]) => {
     if (!entry.isIntersecting) return;
     markObserver.disconnect();
+    entry.target.classList.add('loading');
     import('./mark/sign.mjs')
       .then((m) => m.signature(learned))
       .then((fn) => {

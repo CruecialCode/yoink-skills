@@ -18,7 +18,7 @@ On the original three-second note, **80% of the remaining error energy falls in 
 
 The two rows ask different questions. The first shifts a measured resonance by five semitones and looks for the closest resonance of the other bar. The second analyzes the attack in the two waveforms directly, starting at 2.5% of peak. An instrument that moves every frequency by the same ratio cannot capture how each bar was cut.
 
-For the original note, ten ringing tones scored 18.83 dB against 4.55 dB for just the strongest one. This is the ratio of signal energy to error energy. Higher means less waveform error. It says nothing on its own about whether you can hear the difference. The ten-tone description is 9,939 bytes before the final newline. The source WAV is 192,044 bytes. The player and user interface are separate.
+For the original note, ten ringing tones scored 18.83 dB against 4.55 dB for just the strongest one. This is the ratio of signal energy to error energy. Higher means less waveform error. It says nothing on its own about whether you can hear the difference. The ten-tone description is 9,939 bytes before the final newline. The source WAV is 192,044 bytes. The page sends [the same note in lossless FLAC](../../assets/notes/strike.flac) in 69,536 bytes. The player and user interface are separate.
 
 ## How far does the technique travel?
 

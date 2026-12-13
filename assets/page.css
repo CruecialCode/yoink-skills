@@ -507,13 +507,13 @@ body:has(dialog[open]) { overflow: hidden }
 .credits small { display:block; font-size:.87em; margin-top:1.2em; color:var(--letter) }
 .letters {
   position: relative;
-  background:url(mark/rest.webp) no-repeat center/contain;
+  background:no-repeat center/contain;
   margin:0 calc(-1 * var(--frame)) -1.8vw;
   touch-action:pan-y;
   user-select:none;
   -webkit-touch-callout:none;
 }
-.letters.ready { background:none }
+.letters.loading { background-image:url(mark/rest.webp) }
 .letters canvas { display:block; width:100% }
 .letters button { position:absolute; top:11%; height:73%; border-radius:28px }
 .letters button:focus-visible { outline-color:#d34b13; outline-offset:-6px }
@@ -538,6 +538,6 @@ footer a:hover { text-decoration:underline; text-underline-offset:.26em }
 
 @media(max-width:580px) and (max-aspect-ratio:4/5) {
   .letters { width:min(100vw,60svh); margin: .2em 0; left:50%; transform:translateX(-50%) }
-  .letters:not(.ready) { background-image:url(mark/still.webp) }
+  .letters.loading { background-image:url(mark/still.webp) }
   .letters canvas { aspect-ratio:1360/1550 }
 }

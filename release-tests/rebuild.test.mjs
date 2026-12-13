@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { analyze } from '../skills/yoink-sound/scripts/analyze.mjs';
 import { play, wave } from '../skills/yoink-sound/scripts/play.mjs';
@@ -21,6 +22,15 @@ function snr(a, b) {
   }
   return 10 * Math.log10(power / error);
 }
+
+test(
+  'the short download and the source sent to the agent contain the same samples',
+  { skip: spawnSync('ffmpeg', ['-version']).status !== 0 },
+  () => {
+    const pcm = (file) => execFileSync('ffmpeg', ['-v', 'error', '-i', file, '-f', 's16le', '-']);
+    assert.deepEqual(pcm(strike.replace(/\.wav$/, '.flac')), pcm(strike));
+  }
+);
 
 test('the oscillators follow inharmonic strikes, decay, delayed attacks and an unrecorded key', () => {
   const original = signal(1.2, (t) =>

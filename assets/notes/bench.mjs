@@ -361,7 +361,8 @@ export function activate({ notice, demo, reduce, startCopy, stopCopy, remember, 
   }
   for (const button of [demo, source, copy, save, listen]) button.disabled = true;
   // Give the first playable note the network before loading the 3D instrument.
-  local('strike.wav')
+  local('strike.flac')
+    .catch(() => local('strike.wav'))
     .then((samples) => {
       initial = prepare(samples);
       reference(initial);
