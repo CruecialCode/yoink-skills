@@ -276,7 +276,7 @@ export function activate({ notice, demo, reduce, startCopy, stopCopy, remember, 
   save.onclick = async () => {
     save.disabled = true;
     try {
-      await saveInstrument(current.patch);
+      await saveInstrument(current.patch, el.dataset.renderer === '3d' ? 'avif' : 'webp');
       $('.sound-panel .caption').hidden = true;
       $('#handoff').hidden = false;
       notice('Open instrument.html to play and save a tune. Give the folder to your agent to make more.');
@@ -348,6 +348,9 @@ export function activate({ notice, demo, reduce, startCopy, stopCopy, remember, 
   }
 
   async function scene() {
+    // On a cold connection, let the raven move before loading the keyboard's lighting.
+    const poses = $('.cinema:not([hidden]) .poses[src]');
+    if (poses && !poses.complete) await poses.decode().catch(() => {});
     try {
       const { studio } = await import('./crystal.mjs');
       stage = await studio(el);

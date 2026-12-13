@@ -121,8 +121,8 @@ export async function studio(el) {
   if (!ctx) throw new Error('WebGL 2 unavailable');
   const loader = new TextureLoader();
   const [glass, deck, light] = await Promise.all(
-    ['glass', 'deck', 'light'].map(async (name) => {
-      const map = await loader.loadAsync(new URL(name + '.webp', import.meta.url).href);
+    ['glass.avif', 'deck.webp', 'light.avif'].map(async (file) => {
+      const map = await loader.loadAsync(new URL(file, import.meta.url).href);
       map.flipY = false;
       return map;
     })

@@ -37,19 +37,19 @@ The MIT license covers Yoink's original code. Check permission before sharing a 
   };
 }
 
-export async function saveInstrument(patch) {
-  const page = await portableInstrument(patch);
+export async function saveInstrument(patch, format) {
+  const page = await portableInstrument(patch, format);
   return saveSkill('yoink-instrument', instrumentFiles(patch, page), [
     'yoink-sound/scripts/play.mjs',
     'yoink-sound/scripts/render.mjs'
   ]);
 }
 
-async function portableInstrument(patch) {
+async function portableInstrument(patch, format) {
   const file = (path) => new URL(path, import.meta.url);
   const script = (path) => embed(file(path), 'text/javascript');
   const [glass, light, mark, voice, tone, model, keys] = await Promise.all([
-    ...['glass', 'light'].map((name) => embed(file(name + '.webp'), 'image/webp')),
+    ...['glass', 'light'].map((name) => embed(file(name + '.' + format), 'image/' + format)),
     embed(file('../yoink.svg'), 'image/svg+xml'),
     script('voice.mjs'),
     script('../../skills/yoink-sound/scripts/play.mjs'),
