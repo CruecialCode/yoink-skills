@@ -1,0 +1,6 @@
+interface:
+  display_name: "Yoink"
+  short_description: "Rebuild a reference and learn what makes it work"
+  default_prompt: "Use $yoink on this reference. Rebuild the part I care about and test the decision on a new case."
+  brand_color: "#FF4E13"
+  icon_large: "./assets/mark.svg"

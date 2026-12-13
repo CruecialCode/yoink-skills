@@ -1,0 +1,185 @@
+import { onGlass } from './keys.mjs';
+
+const clamp = (n) => Math.max(0, Math.min(1, n));
+const mix = (a, b, f) => a + (b - a) * f;
+function ramp(t, start, end) {
+  const x = clamp((t - start) / (end - start));
+  return x * x * (3 - 2 * x);
+}
+
+function interpolate(points, t) {
+  for (let i = 1; i < points.length; i++) {
+    const [to, b] = points[i],
+      [from, a] = points[i - 1];
+    if (t <= to) return mix(a, b, clamp((t - from) / (to - from)));
+  }
+  return points.at(-1)[1];
+}
+
+// In portrait, follow the pearl through takeoff, release and impact, then
+// join the exact bounding box of the live instrument for the last move.
+const centres = [
+  [0, 0.65],
+  [24, 0.646],
+  [48, 0.6],
+  [56, 0.455],
+  [64, 0.316],
+  [76, 0.307],
+  [100, 0.344],
+  [130, 0.406],
+  [172, 0.395],
+  [188, 0.438],
+  [202, 0.46],
+  [224, 0.495],
+  [264, 0.5],
+  [288, 0.425],
+  [307, 0.42],
+  [335, 0.606],
+  [359, 0.535],
+  [407, 0.5]
+];
+// The short holds give each action a resting place under the reader's hand.
+const cut = [
+  [0, 0],
+  [0.055, 8],
+  [0.12, 26],
+  [0.19, 34],
+  [0.25, 52],
+  [0.345, 100],
+  [0.45, 145],
+  [0.52, 179],
+  [0.61, 218],
+  [0.68, 242],
+  [0.745, 267],
+  [0.805, 292],
+  [0.917, 351],
+  [1, 407]
+];
+
+export function sequence({ hearing, notice, strike }) {
+  const $ = (s) => document.querySelector(s);
+  const cinema = $('.cinema'),
+    shot = $('.shot'),
+    base = $('.instrument'),
+    movie = $('#film');
+  const scenes = [...document.querySelectorAll('.scene')];
+  const shade = $('.shade'),
+    title = $('.opening'),
+    sound = $('#ambience');
+  const match = onGlass(shot, strike);
+  const spans = [
+    [10, 56],
+    [66, 170],
+    [202, 298]
+  ];
+  let wanted = 0,
+    displayed = -1,
+    failed = false,
+    compact;
+  function seek() {
+    if (failed || movie.seeking || movie.readyState < 1 || cinema.hidden || wanted === displayed) return;
+    const time = (wanted + 0.25) / 24;
+    if (Math.abs(movie.currentTime - time) < 0.01 && movie.readyState >= 2) return;
+    movie.currentTime = time;
+  }
+  movie.onloadedmetadata = seek;
+  movie.onseeked = () => {
+    displayed = Math.floor(movie.currentTime * 24);
+    movie.hidden = wanted === 0 || compact;
+    match(movie.hidden ? 0 : displayed);
+    seek();
+  };
+  movie.onerror = () => {
+    failed = true;
+    match(0);
+    movie.hidden = true;
+    if (wanted && !cinema.hidden) notice('The moving image could not load. The examples still work.');
+  };
+
+  function frame(n) {
+    const w = cinema.clientWidth,
+      h = cinema.clientHeight;
+    const tall = w <= 900 && h > w;
+    const dolly = ramp(n, 296, 400);
+    const lift = ramp(n, 12, 60);
+    const cover = tall ? mix(h < 680 ? 0.62 : 0.7, 0.78, lift) : 1;
+    const width = Math.max(w, ((h * 16) / 9) * cover);
+    const target = tall ? interpolate(centres, n) : 0.5;
+    const x = Math.min(0, Math.max(w - width, w * 0.5 - width * target));
+    const y = (h - (width * 9) / 16) * (tall ? mix(0.41, -0.12, lift) : 0.42);
+    const bounds = base.getBoundingClientRect(),
+      origin = cinema.getBoundingClientRect();
+    const scale = mix(width, bounds.width, dolly) / w;
+    shot.style.transform =
+      'translate3d(' +
+      mix(x, bounds.left - origin.left, dolly) +
+      'px,' +
+      mix(y, bounds.top - origin.top, dolly) +
+      'px,0) scale(' +
+      scale +
+      ')';
+    const exchange = ramp(n, 399, 406);
+    shot.style.opacity = String(1 - exchange);
+    base.parentElement.style.opacity = String(exchange);
+    shot.style.setProperty('--edge', 9 * dolly + '%');
+    shade.style.opacity = String(1 - dolly);
+    shade.style.setProperty('--side', ramp(n, 48, 79) * (1 - ramp(n, 165, 196)));
+    cinema.style.setProperty('--fade', 1 - ramp(n, 2, 12));
+    title.inert = n >= 12;
+    sound.inert = n >= 365;
+    sound.style.opacity = String(1 - ramp(n, 342, 365));
+    for (const [i, scene] of scenes.entries()) {
+      const [a, b] = spans[i];
+      const width = i ? 16 : 8;
+      const up = ramp(n, a, a + width),
+        out = ramp(n, b - width, b);
+      const opacity = up * (1 - out);
+      if (scene.inert !== opacity < 0.63) scene.inert = opacity < 0.63;
+      scene.style.opacity = String(opacity);
+      scene.style.transform = 'translate3d(0,' + (1 - up - out) * 38 + 'px,0)';
+    }
+  }
+
+  function draw(progress, still, force) {
+    if (still) {
+      if (compact !== true) {
+        cinema.hidden = false;
+        movie.hidden = true;
+        match(0);
+        title.inert = false;
+        for (const scene of scenes) scene.inert = false;
+        base.parentElement.style.removeProperty('opacity');
+        shot.removeAttribute('style');
+        shade.removeAttribute('style');
+        cinema.removeAttribute('style');
+        compact = true;
+      }
+      return 1;
+    }
+    compact = false;
+    if (progress >= 1) {
+      if (!cinema.hidden) {
+        cinema.hidden = true;
+        base.parentElement.style.removeProperty('opacity');
+        hearing.stop();
+      }
+      return 1;
+    }
+    const n = Math.round(interpolate(cut, progress));
+    if (!cinema.hidden && !force && wanted === n && movie.src) return ramp(n, 371, 401);
+    if (force && displayed >= 300) match(displayed);
+    cinema.hidden = false;
+    if (!movie.src && !failed) {
+      const small = innerWidth < 1024 || navigator.connection?.effectiveType === '3g';
+      movie.preload = 'auto';
+      movie.src = new URL(small ? 'compact.mp4' : 'score.mp4', import.meta.url).href;
+    }
+    frame(n);
+    if (wanted !== n) hearing.follow(n / 24);
+    wanted = n;
+    movie.hidden = !n || displayed < 0 || failed;
+    seek();
+    return ramp(n, 371, 401);
+  }
+  return draw;
+}
