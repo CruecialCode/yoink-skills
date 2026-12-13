@@ -147,8 +147,8 @@
     </div>
     <div class="under">
       <div class="caption"><b>One glockenspiel note.</b> <span>The skill can play without the recording.</span></div>
-      <button id="handoff" data-copy="#use-note" hidden><svg><use href="#copy"/></svg><span aria-live="polite">Copy agent prompt</span></button>
-      <span id="use-note" class="copy-context">Open the yoink-instrument folder I’ve attached. Read SKILL.md and use tone.json to write a six-note chime with this sound. Give me a WAV I can play.</span>
+      <button class="handoff" id="handoff" data-copy="#use-note" hidden><svg><use href="#copy"/></svg><span aria-live="polite">Copy agent prompt</span></button>
+      <span id="use-note" class="copy-context" aria-hidden="true">Open the yoink-instrument folder I’ve attached. Read SKILL.md and use tone.json to write a six-note chime with this sound. Give me a WAV I can play.</span>
       <button id="listen-test">Spot the copy <svg><use href="#arrow"/></svg></button>
     </div>
   </div>
@@ -190,6 +190,8 @@
     </div>
     <div class="under">
       <div class="caption"><b>66 positions. One spring.</b> <span></span></div>
+      <button class="handoff" id="spring-prompt" data-copy="#use-spring" hidden><svg><use href="#copy"/></svg><span aria-live="polite">Copy agent prompt</span></button>
+      <span id="use-spring" class="copy-context" aria-hidden="true">Open the yoink-spring folder I’ve attached. Read SKILL.md and use motion.mjs to make a card I can flick open, catch mid-flight and throw back. Give me a single HTML file that works offline.</span>
       <button id="explain-motion">See the test <svg><use href="#arrow"/></svg></button>
     </div>
   </div>
@@ -233,6 +235,8 @@
     </div>
     <div class="under">
       <div class="caption"><b>Petals to scales.</b> <span>Drag across the fish to try the color we learned from two stills.</span></div>
+      <button class="handoff" id="look-prompt" data-copy="#use-look" hidden><svg><use href="#copy"/></svg><span aria-live="polite">Copy agent prompt</span></button>
+      <span id="use-look" class="copy-context" aria-hidden="true">Open the yoink-look folder I’ve attached. Read SKILL.md and use mix.json to make an offline photo booth. Let me drop in a photo, slide between the original and this look, and save the result as a PNG.</span>
       <button id="explain-grade">See the test <svg><use href="#arrow"/></svg></button>
     </div>
   </div>
@@ -255,6 +259,8 @@
         <button id="undo" disabled><svg><use href="#back"/></svg>Undo</button>
         <button id="another">Too close to call</button>
         <button id="restart" hidden><svg><use href="#redo"/></svg>Start over</button>
+        <button class="handoff" id="sleeve-prompt" data-copy="#use-sleeve" hidden><svg><use href="#copy"/></svg><span aria-live="polite">Copy prompt</span></button>
+        <span id="use-sleeve" class="copy-context" aria-hidden="true">Open the yoink-sleeve folder I’ve attached. Read SKILL.md and decisions.json. Use cover.html to make two covers for an album called Low Tide. Give me a choice you’re still unsure about. Write down your prediction before I choose.</span>
       </div>
       <div class="give" hidden>
         <button class="install" id="recheck">Test the correction</button>

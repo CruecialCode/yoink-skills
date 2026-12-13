@@ -36,6 +36,11 @@
 #why { max-width:23em; min-height:2.8em; margin:.38em 0 }
 .amend,.give { display:flex; align-items:center; gap:1.58em; flex-wrap:wrap; font-size:clamp(14px,1.04vw,21px) }
 .amend { color:#e4ded8 }
+.amend .handoff { color:var(--gold); white-space:nowrap; min-width:7.6em }
+.amend:has(.handoff:not([hidden])) { gap:.9em }
+@media (orientation:landscape) and (max-width:850px), (max-width:350px) {
+  .amend:has(.handoff:not([hidden])) svg { display:none }
+}
 .amend button,.give button { min-height:44px }
 .amend button:hover:not(:disabled),#show-rule:hover { color:var(--gold) }
 .give { margin-top:.96em; gap:.5em 1.64em }

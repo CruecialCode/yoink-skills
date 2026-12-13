@@ -1,5 +1,5 @@
 import { cube } from '../../skills/yoink-design/scripts/grade.mjs';
-import { saveSkill, download } from '../transfer.mjs';
+import { onSave, saveSkill, download } from '../transfer.mjs';
 import { projection } from './plate.mjs';
 import { referencePair, openPair, picture, curves } from './pair.mjs';
 
@@ -40,7 +40,7 @@ Recheck the same shots. The original error measurement only describes the unedit
   };
 }
 
-export async function activate({ notice, demo, reduce, startCopy, stopCopy, remember }) {
+export async function activate({ demo, reduce, startCopy, stopCopy, remember }) {
   const split = get('split'),
     plate = get('plate'),
     canvas = plate.querySelector('canvas');
@@ -147,6 +147,7 @@ export async function activate({ notice, demo, reduce, startCopy, stopCopy, reme
       URL.revokeObjectURL(state.after.src);
     }
     state = model;
+    get('look-prompt').hidden = true;
     screen.set(model.channels);
     remember('channels', model.channels);
     const custom = state !== original;
@@ -240,7 +241,6 @@ export async function activate({ notice, demo, reduce, startCopy, stopCopy, reme
   };
   const open = openPair((value) => {
     set(value);
-    notice('Look recovered. Drag across the shot.');
     paint();
   });
   change.onclick = () => {
@@ -253,18 +253,11 @@ export async function activate({ notice, demo, reduce, startCopy, stopCopy, reme
   };
   get('cube-file').onclick = () =>
     download(new Blob([cube(state.channels)], { type: 'text/plain' }), 'yoink.cube');
-  const save = get('save-grade');
-  save.onclick = async () => {
-    save.disabled = true;
-    try {
-      await saveSkill('yoink-look', lookFiles(state), ['yoink-design/scripts/grade.mjs']);
-      notice('Look ZIP ready. It includes a .cube preset and the skill to edit it.');
-    } catch {
-      notice('The export could not load its files. Please retry.');
-    } finally {
-      save.disabled = false;
-    }
-  };
+  onSave([get('save-grade')], async () => {
+    const look = state;
+    await saveSkill('yoink-look', lookFiles(look), ['yoink-design/scripts/grade.mjs']);
+    if (state === look) get('look-prompt').hidden = false;
+  });
   set(original);
   function scrub(t) {
     const showPair = t < 0.56;

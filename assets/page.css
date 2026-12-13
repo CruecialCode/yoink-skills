@@ -38,6 +38,11 @@ button, a {
   transition: color .18s, background-color .2s, box-shadow .2s, scale .2s;
 }
 button:disabled { opacity: .46; cursor: default }
+button[aria-busy] { position: relative; opacity: 1; color: transparent; transition: none }
+button[aria-busy="true"] { cursor: progress }
+button[aria-busy] > svg { visibility: hidden }
+button[aria-busy]::after { content: attr(aria-label); position: absolute; color: var(--paper); white-space: nowrap }
+.install[aria-busy]::after { color: #130e0b }
 button:enabled:active, a:active { scale: .97 }
 :focus-visible { outline: 2px solid #ffa253; outline-offset: 5px; border-radius: 3px }
 svg { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linejoin: round; stroke-linecap: round; flex-shrink: 0 }
@@ -204,7 +209,10 @@ button:hover .dot { scale: 1.07 }
 .console button:hover:not(:disabled) > svg { color: color-mix(in srgb,var(--hot),white 28%) }
 #wave { flex: 1 1 280px; width: 0; height: 3em }
 .rule { height: 2.5em; width: 1px; background: var(--line); margin: 0 .22em }
-.under { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; font-size: .94em; margin: 1.24em 2em 0; color: #bdb4ae; letter-spacing: -.014em }
+.under { display: flex; justify-content: space-between; align-items: center; min-height: 24px; gap: 24px; font-size: .94em; margin: 1.24em 2em 0; color: #bdb4ae; letter-spacing: -.014em }
+.under:has(.handoff:not([hidden])) .caption { display: none }
+.under .handoff { color: var(--hot) }
+.sound-panel .handoff { color: #ff995a }
 .under b { color: var(--paper); font-weight: 520; margin-right: .22em }
 .under button { color: var(--paper); gap: .36em; white-space: nowrap }
 .notice {

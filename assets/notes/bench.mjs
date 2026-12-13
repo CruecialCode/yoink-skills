@@ -3,6 +3,7 @@ import { play } from '../../skills/yoink-sound/scripts/play.mjs';
 import { keyboard } from './voice.mjs';
 import { wireKeys, flatStage, hitKey } from './keys.mjs';
 import { saveInstrument } from './teach.mjs';
+import { onSave } from '../transfer.mjs';
 import { listeningTest } from './compare.mjs';
 
 const rate = 32000;
@@ -204,6 +205,9 @@ export function activate({ notice, demo, reduce, startCopy, stopCopy, remember, 
   });
 
   function setActive(take) {
+    if (!current) {
+      for (const button of [source, copy, save, listen]) button.disabled = false;
+    }
     current = take;
     piano.set(take.patch);
     remember('tone', take.patch);
@@ -213,12 +217,10 @@ export function activate({ notice, demo, reduce, startCopy, stopCopy, remember, 
     choose.querySelector('span').textContent = custom ? 'Reset' : 'Try yours';
     choose.querySelector('use').setAttribute('href', custom ? '#redo' : '#plus');
     $('#handoff').hidden = true;
-    $('.sound-panel .caption').hidden = false;
     $('.sound-panel .caption b').textContent = custom ? 'Your recording.' : 'One glockenspiel note.';
     $('.sound-panel .caption span').textContent = custom
       ? take.patch.modes.length + ' resonances. Your audio stays in this browser.'
       : 'The skill can play without the recording.';
-    for (const button of [source, copy, save, listen]) button.disabled = false;
     if (!el.closest('[hidden]')) demo.disabled = false;
     touched = false;
     times.fill(-Infinity);
@@ -230,7 +232,8 @@ export function activate({ notice, demo, reduce, startCopy, stopCopy, remember, 
     const ticket = ++version;
     stop();
     choose.disabled = true;
-    notice('Listening for the strike…');
+    choose.ariaLabel = 'Listening…';
+    choose.ariaBusy = 'true';
     try {
       if (upload.size > 12 * 1024 ** 2) throw new Error('Choose an audio file under 12 MB.');
       const samples = await decode(await upload.arrayBuffer());
@@ -240,8 +243,8 @@ export function activate({ notice, demo, reduce, startCopy, stopCopy, remember, 
       const take = prepare(samples.map((v) => (v * 0.74) / peak));
       if (ticket === version) {
         setActive(take);
+        notice('');
         tip.classList.remove('away');
-        notice('Ready. Play the glass to hear your sound.');
       }
     } catch (e) {
       notice(
@@ -249,6 +252,8 @@ export function activate({ notice, demo, reduce, startCopy, stopCopy, remember, 
       );
     } finally {
       accepting = false;
+      choose.ariaBusy = null;
+      choose.ariaLabel = null;
       choose.disabled = false;
       picker.value = '';
     }
@@ -258,7 +263,6 @@ export function activate({ notice, demo, reduce, startCopy, stopCopy, remember, 
       stop();
       setActive(initial);
       tip.classList.remove('away');
-      notice('Original sound restored.');
     } else picker.click();
   };
   picker.onchange = () => importSound(picker.files[0]);
@@ -273,19 +277,14 @@ export function activate({ notice, demo, reduce, startCopy, stopCopy, remember, 
   });
   source.onclick = () => audition(source);
   copy.onclick = () => audition(copy);
-  save.onclick = async () => {
-    save.disabled = true;
-    try {
-      await saveInstrument(current.patch, el.dataset.renderer === '3d' ? 'avif' : 'webp');
-      $('.sound-panel .caption').hidden = true;
-      $('#handoff').hidden = false;
-      notice('Open instrument.html to play and save a tune. Give the folder to your agent to make more.');
-    } catch {
-      notice('The export could not load its files. Check the connection and try again.');
-    } finally {
-      save.disabled = false;
-    }
-  };
+  onSave([save], async () => {
+    const take = current;
+    // Reuse the images the browser actually loaded, even on a very early save.
+    await lighting;
+    await saveInstrument(take.patch, el.dataset.renderer === '3d' ? 'avif' : 'webp');
+    if (take !== current) return;
+    $('#handoff').hidden = false;
+  });
   const blind = listeningTest({ piano, local, stop, notice });
   listen.onclick = () => blind(current, current === initial);
 
@@ -364,7 +363,7 @@ export function activate({ notice, demo, reduce, startCopy, stopCopy, remember, 
   }
   for (const button of [demo, source, copy, save, listen]) button.disabled = true;
   // Give the first playable note the network before loading the 3D instrument.
-  local('strike.flac')
+  const lighting = local('strike.flac')
     .catch(() => local('strike.wav'))
     .then((samples) => {
       initial = prepare(samples);

@@ -172,12 +172,11 @@ nav [href="#taste"] { --nav-color: #ffc96a }
 .new-note [role="group"] button { font-size:.98em }
 .new-note [role="group"] [data-step="-5"] { flex:1.42 }
 /* The scroll can stop on any image. The controls always finish arriving. */
-.opening,.scroll-hint,#ambience,.prelude,.intro,.desk { transition:opacity .14s }
+.opening,.scroll-hint,#ambience,.scene,.prelude,.intro,.desk { transition:opacity .14s }
 .opening[inert],.opening[inert]~.scroll-hint,#ambience[inert],
-.prelude[inert],.intro[inert],.theater[inert] .intro,.desk[inert],
+.scene[inert],.prelude[inert],.intro[inert],.theater[inert] .intro,.desk[inert],
 .theater[inert] .tip,.intro[inert]+.stage .tip { opacity:0 }
-.scene { transform:translateY(0); transition:opacity .14s,transform .24s cubic-bezier(.23,.87,.29,1) }
-.scene[inert] { opacity:0; transform:translateY(1.4em) }
+.scene { isolation:isolate }
 #steal .sound { opacity:var(--reveal,0) }
 .motion { scale:calc(.9 + var(--reveal,0) * .1); translate:calc((1 - var(--reveal,0)) * 3vw) 0 }
 #steal .intro,#steal .desk { z-index:6 }
@@ -375,11 +374,38 @@ nav [href="#taste"] { --nav-color: #ffc96a }
   .prelude { top:calc(48svh + 31px) }
 }
 
+/* Keep the example, its transport and the next prompt together on short displays.
+   The stage and the button beneath it share one height measurement. */
+@media (orientation:portrait) and (max-width:900px) and (max-height:calc(575px + 58vw)) {
+  .theater {
+    --title:min(12vw,7.4svh,68px);
+    --art:clamp(28svh,100svh - var(--bar) - var(--title) - 288px,61.3125vw);
+  }
+  .intro { padding-top:.5em }
+  .lab-title { font-size:var(--title) }
+  .intro p { font-size:clamp(14px,3.84vw,17px); margin-top:.5em; max-width:24em }
+  .stage { width:calc(var(--art) * 16 / 9); margin:0 0 56px }
+  .motion .tip { top:73% }
+  .tour { top:calc(100% + var(--art) - 3px) }
+  .desk { padding-bottom:clamp(12px,2.5svh,26px) }
+  .console { padding-block:6px; row-gap:3px }
+  .under { margin-top:.65em }
+}
+@media (orientation:portrait) and (max-height:620px) {
+  .theater { --art:clamp(28svh,100svh - var(--bar) - var(--title) - 232px,61.3125vw) }
+  .intro { padding-top:.18em }
+  .intro p { line-height:1.25; min-height:2.5em; margin-top:.3em; font-size:14px }
+  .stage { margin:-.95em 0 40px }
+  #grade-view { inset-block:12% }
+  .tour { top:calc(100% + var(--art) - 29px) }
+  .tip { display:none }
+  .under { margin-top:.34em }
+  .desk { padding-bottom:8px }
+}
+
 
 .copy-context { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:pre-wrap }
 .prompt button,.scene .prompt button { min-width:8.7em }
-#handoff { color:#ff995a }
-.sound-panel .under { align-items:center; min-height:24px }
 @media (max-width:540px) {
   .prompt button,.scene .prompt button { min-width:7.8em }
   .scene .prompt button svg,.prelude .prompt button svg { display:none }

@@ -1,5 +1,6 @@
 import { challenge, infer, trade } from '../../skills/yoink-distill/scripts/priority.mjs';
 import { printCover } from './cover.mjs';
+import { onSave } from '../transfer.mjs';
 
 const get = (id) => document.getElementById(id);
 const albums = [
@@ -76,6 +77,7 @@ export async function record(notice, customNote) {
     }
     const { pair, album } = question;
     press.classList.remove('finished');
+    get('sleeve-prompt').hidden = true;
     press.removeAttribute('data-winner');
     const title = albums[album][1];
     for (const [i, slot] of slots.entries()) {
@@ -273,20 +275,14 @@ export async function record(notice, customNote) {
       again.textContent = 'Test the correction';
     }
   };
-  keep.onclick = save.onclick = async () => {
-    save.disabled = keep.disabled = true;
+  onSave([keep, save], async () => {
     const snapshot = result,
       art = images[question.album].src;
-    try {
-      const { saveSleeve } = await import('./sleeve.mjs');
-      await saveSleeve(snapshot, art);
-      if (get('decisions').open) get('decisions').close();
-      notice('Unzip your skill. Open cover.html to print another sleeve.');
-    } catch {
-      notice('Could not assemble your files. Please try again.');
-    } finally {
-      save.disabled = keep.disabled = false;
-    }
-  };
+    const { saveSleeve } = await import('./sleeve.mjs');
+    await saveSleeve(snapshot, art);
+    if (snapshot !== result) return;
+    get('sleeve-prompt').hidden = false;
+    if (get('decisions').open) get('decisions').close();
+  });
   deal();
 }

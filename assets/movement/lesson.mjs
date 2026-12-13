@@ -1,7 +1,7 @@
 import { at, fitSpring, compare } from '../../skills/yoink-motion/scripts/spring.mjs';
 import { exampleSpring } from './example.mjs';
 import { capture } from './extract.mjs';
-import { saveSkill } from '../transfer.mjs';
+import { onSave, saveSkill } from '../transfer.mjs';
 
 const get = (id) => document.getElementById(id);
 const round = (v) => Math.round(v * 100) / 100;
@@ -141,6 +141,7 @@ export async function activate({ notice, demo, reduce, startCopy, stopCopy, reme
     if (fit.relativeRms > 0.035)
       throw new Error('This movement does not fit a single spring. Try one release with a steady camera.');
     custom = value !== data.practice;
+    get('spring-prompt').hidden = true;
     spring = fit.spring;
     remember('spring', spring);
     measured = fit;
@@ -295,7 +296,6 @@ export async function activate({ notice, demo, reduce, startCopy, stopCopy, reme
   const open = capture((value) => {
     apply(value);
     reverse();
-    notice('Spring recovered from ' + value.samples.length + ' positions.');
   });
   load.onclick = () => {
     stop();
@@ -304,17 +304,11 @@ export async function activate({ notice, demo, reduce, startCopy, stopCopy, reme
       reverse();
     } else open();
   };
-  saveMotion.onclick = async () => {
-    saveMotion.disabled = true;
-    try {
-      await save(spring, summary);
-      notice('Spring ZIP ready. Give the unzipped folder to your agent.');
-    } catch {
-      notice('The export could not load its files. Please retry.');
-    } finally {
-      saveMotion.disabled = false;
-    }
-  };
+  onSave([saveMotion], async () => {
+    const fitted = spring;
+    await save(fitted, summary);
+    if (spring === fitted) get('spring-prompt').hidden = false;
+  });
   get('explain-motion').onclick = () => {
     stop();
     get('spring-note').textContent = custom

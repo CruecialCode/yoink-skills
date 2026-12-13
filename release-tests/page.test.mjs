@@ -63,6 +63,16 @@ async function session(t, extra = [], hash = '#sound') {
   return { browser, p, errors, requests, run, until, click, tap };
 }
 
+async function checkPrompt(run, zip, folder) {
+  const prompts = await run(`[...document.querySelectorAll('.handoff:not([hidden])')]
+    .map(button => document.querySelector(button.dataset.copy).textContent)`);
+  assert.equal(prompts.length, 1);
+  assert.ok(prompts[0].includes(folder));
+  const files = prompts[0].match(/[\w-]+\.(?:md|mjs|json|html)\b/g);
+  assert.ok(files.includes('SKILL.md'));
+  for (const file of files) assert.ok(zip.includes(folder + '/' + file), 'Missing ' + file);
+}
+
 test('blind comparison aligns RMS without boosting either recording', () => {
   const a = Float32Array.of(0.98, 0, -0.8, 0.6),
     b = Float32Array.of(0.35, 0.01, -0.14, -0.29);
@@ -148,6 +158,7 @@ test(
     await click('#save-sound');
     const out = file('yoink-instrument.zip');
     const zip = await waitForDownload(out);
+    await checkPrompt(run, zip, 'yoink-instrument');
     assert.ok(zip.includes('yoink-instrument/SKILL.md'));
     assert.ok(zip.includes('yoink-instrument/LICENSE'));
     assert.ok(zip.includes('yoink-instrument/instrument.html'));
@@ -158,6 +169,7 @@ test(
       false
     );
     await click('#choose-sound');
+    assert.ok(await run('document.querySelector("#handoff").hidden'));
     assert.ok(await run('document.querySelector("#choose-sound").textContent.includes("Try yours")'));
     assert.deepEqual(errors, []);
     if (process.platform === 'win32') return;
@@ -278,6 +290,7 @@ test(
     await until('document.querySelector("#learn-motion").textContent.includes("Reset")');
     await click('#save-motion');
     const zip = await waitForDownload(file('yoink-spring.zip'));
+    await checkPrompt(run, zip, 'yoink-spring');
     assert.ok(zip.includes('yoink-spring/scripts/spring.mjs'));
     assert.ok(!zip.includes('bead.mp4'));
     if (process.platform !== 'win32') {
@@ -289,6 +302,7 @@ test(
     }
     await click('#learn-motion');
     assert.equal(await run('document.querySelector("#learn-motion").textContent.trim()'), 'Try yours');
+    assert.ok(await run('document.querySelector("#spring-prompt").hidden'));
     assert.deepEqual(errors, []);
   }
 );
@@ -336,6 +350,7 @@ test(
     await until('document.querySelector("#learn-grade").textContent.includes("Reset")');
     await click('#save-grade');
     const zip = await waitForDownload(file('yoink-look.zip'));
+    await checkPrompt(run, zip, 'yoink-look');
     assert.ok(zip.includes('yoink-look/SKILL.md') && zip.includes('yoink-look/look.cube'));
     assert.ok(!zip.includes('before.png'));
     if (process.platform !== 'win32') {
@@ -355,6 +370,7 @@ test(
     }
     await click('#learn-grade');
     assert.equal(await run('document.querySelector("#learn-grade").textContent.trim()'), 'Try yours');
+    assert.ok(await run('document.querySelector("#look-prompt").hidden'));
     assert.ok(!requests.some(([method]) => method !== 'GET'));
     assert.deepEqual(errors, []);
   }
@@ -483,7 +499,7 @@ test(
   'the film follows the scroll both ways, releases to real keys and never gates installation',
   { skip: !findChrome() },
   async (t) => {
-    const { run, until, click, errors } = await session(t, [], '');
+    const { run, until, click, tap, errors } = await session(t, [], '');
     const studio = 'document.querySelector(".theater")';
     const movie = 'document.querySelector("#film")';
     assert.equal(await run(studio + '.inert'), true);
@@ -507,10 +523,19 @@ test(
         `window.scrollTo({top:Math.round(document.querySelector('#sound').offsetTop*${pos}),behavior:'instant'});true`
       );
     assert.equal(await run('document.querySelector("#watch,#film[controls],#film[autoplay]")'), null);
+    await run('document.fonts.ready.then(() => true)');
+    const controls = () =>
+      run(`[...document.querySelectorAll('.scene button')].map(button => {
+        const r = button.getBoundingClientRect();
+        return [r.x + r.width / 2, r.y + r.height / 2];
+      })`);
+    const positions = await controls();
     await scrub(0.15);
     await until('!document.querySelector(".ask-note").inert');
-    await click('#sample-original');
+    await tap('#sample-original', 0.5);
     await until('notes.length===1');
+    await until('!document.querySelector(".ask-note").getAnimations().length');
+    assert.deepEqual(await controls(), positions, 'A control must stay under the pointer as it appears');
     await scrub(0.39);
     await until('!document.querySelector(".partials").inert');
     for (const count of [1, 9, 10]) await click('[data-modes="' + count + '"]');
@@ -627,6 +652,7 @@ test(
     assert.match(await run('document.querySelector("#verdict").textContent'), /both picked/);
     await click('#save-sleeve');
     const zip = await waitForDownload(file('yoink-sleeve.zip'));
+    await checkPrompt(run, zip, 'yoink-sleeve');
     assert.ok(zip.includes('The first prediction missed on Coil.'));
     assert.ok(zip.includes('On Halo the corrected prediction held.'));
     assert.ok(zip.includes('yoink-sleeve/OFL-DM-Sans.txt'));

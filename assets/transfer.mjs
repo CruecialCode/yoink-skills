@@ -74,6 +74,30 @@ export async function licenseText() {
   return license;
 }
 
+// Some downloads have two entry points. Keep both locked for the same request.
+export function onSave(buttons, write) {
+  let timer;
+  function status(label, busy = false) {
+    for (const button of buttons) {
+      button.disabled = busy;
+      button.ariaLabel = label;
+      button.ariaBusy = label ? String(busy) : null;
+    }
+  }
+  async function save() {
+    clearTimeout(timer);
+    status('Saving…', true);
+    try {
+      await write();
+      status(null);
+    } catch {
+      status('Retry save');
+      timer = setTimeout(() => status(null), 5000);
+    }
+  }
+  for (const button of buttons) button.onclick = save;
+}
+
 export async function saveSkill(name, entries, modules) {
   const base = new URL('../', import.meta.url);
   const contents = { ...entries, LICENSE: await licenseText() };

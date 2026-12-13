@@ -5,7 +5,7 @@ import { play } from '../../skills/yoink-sound/scripts/play.mjs';
 import { keyboard } from '../notes/voice.mjs';
 import { exampleSpring } from '../movement/example.mjs';
 import { referencePair } from '../color/pair.mjs';
-import { download, embed, licenseText } from '../transfer.mjs';
+import { download, embed, licenseText, onSave } from '../transfer.mjs';
 
 const source = (name) => new URL(name, import.meta.url).href;
 const assets = ['keys.webp', 'shadows.webp'].map(source);
@@ -73,19 +73,12 @@ export async function signature(options) {
     if (!options.tone) return;
     mark.set(options);
     host.classList.replace('loading', 'ready');
-    save.disabled = false;
+    if (save.ariaBusy !== 'true') save.disabled = false;
   };
   paint();
-  save.onclick = async () => {
-    save.disabled = true;
-    try {
-      await share({ ...options });
-      note.textContent = 'Open play-yoink.html in a browser. It works offline.';
-    } catch {
-      note.textContent = 'Some files did not load. Try saving again.';
-    } finally {
-      save.disabled = false;
-    }
-  };
+  onSave([save], async () => {
+    await share({ ...options });
+    note.textContent = 'Open play-yoink.html in a browser. It works offline.';
+  });
   return paint;
 }
