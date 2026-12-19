@@ -28,7 +28,7 @@ We changed how Yoink looks for evidence. Get an overview, follow one example all
 
 On the bindery replay, Astra found the chart and missed the shop tour. Gemini found the tour and missed the chart. You still need both to build the thing.
 
-After freezing this revision, a new writer supplied [a festival ballot](cases/y3.json), [a radio mix](cases/y4.json), [a paper lighthouse](cases/y5.json) and [porcelain lids](cases/y6.json). On these eight new answer pairs, half the verdicts were ties. Both versions of each builder opened the same four records for every brief. The strongest leads were clustered near the top. This round tells us little about searching a messy archive. Shuffle the catalog in the next experiment.
+After freezing this revision, a new writer supplied [a festival ballot](cases/y3.json), [a radio mix](cases/y4.json), [a paper lighthouse](cases/y5.json) and [porcelain lids](cases/y6.json). On these eight new answer pairs, half the verdicts were ties. For each brief, each builder chose the same four titles with and without Yoink. The strongest leads were clustered near the top. That prompted a [separate check on list order](#would-they-open-the-same-records-again).
 
 Of the 48 answers in this archive, 28 exceeded 300 words by whitespace count, including formatting. We kept them. One earlier Gemini call on the reading list failed and was retried. Two concurrent reviews duplicated work. We kept the first complete file for each. Four follow-ups had to be rerun after a storage failure.
 
@@ -52,6 +52,21 @@ Run `python3 lab/follow.py` to check all twelve records. To try a new follow-up 
 
 [Two working darkroom schedulers](../proof/darkroom/) show a different kind of test. The guided and unguided versions agreed on every simulated case. [Sana Learn](../proof/sana/) shows what we could reconstruct from real public documentation.
 
+## Would they open the same records again?
+
+We asked Astra and Gemini, with and without Yoink, to pick four of the seven titles twice more, once with the list reversed and once unchanged. We counted how often they picked the same four titles as in the original run.
+
+| Briefs | Reversed list | Unchanged list |
+| --- | ---: | ---: |
+| Fresh | 16 of 16 | 15 of 16 |
+| Replay | 5 of 8 | 6 of 8 |
+
+At the bindery, unaided Gemini traded the shop tour for the size chart both times. A change like that can happen even when the list stays put. One completed repeat per order can’t separate list order from run-to-run variation.
+
+Two Gemini calls on the radio mix returned no usable result. We retried both and had to run the guided selection a third time. We didn’t ask for new answers or votes.
+
+Run `python3 lab/order.py` to check the [saved selections](order.json) offline. To repeat a trial, copy its full hash from that output, configure the adapter below, create `lab/runs/` and run `python3 lab/order.py --trial HASH --adapter lab/compatible.py --out lab/runs/order.json`. This sends the brief, titles and any skill instructions to that provider twice.
+
 ## What the models saw
 
 We used `gpt-6.3-astra` and `gemini-4-carbon` as both builders and critics, through a Chat Completions adapter. One delivery per model, brief and condition. Fresh calls, provider defaults, no shared conversation. The candidate gets the text of [SKILL.md](../skills/yoink/SKILL.md). The previous release gets its own instructions and the unaided arm gets neither. No reference guides, browsing or tools are available in this exercise.
@@ -63,6 +78,12 @@ We used `gpt-6.3-astra` and `gemini-4-carbon` as both builders and critics, thro
 
 The scores measure critic preference on fictional briefs. Source choices and final answers both influence the call. They don’t measure skill discovery, live research, artistic execution, product parity or time saved. With four readings, a misleading title can sink an otherwise good answer. Even a clean sweep on four briefs would be very little evidence about the next one. No model-specific variant shipped.
 
+## What did the answer cost?
+
+On the radio mix, Gemini spent 242 seconds choosing four titles unaided and 172 with Yoink. Writing took another 18 seconds unaided and 9 with Yoink. Both critics rated the two answers a tie in both orders.
+
+`python3 lab/report.py --timing` shows elapsed seconds and provider-reported tokens per trial. Each row counts the two successful builder calls once, including the adapter and network. A guided trial sends the guide once per call. Failed attempts and judging are excluded. Provider load can vary. Repeat the trial before claiming a speedup.
+
 ## Run a comparison
 
 Use Python 3.10+ from this repository’s root. The [recorded answers and votes](results.json) are readable offline. The report checks case and trial hashes, selections, model IDs, review prompts, both label orders, votes and coverage. The archive includes both guides so you can reconstruct every prompt. For new runs, the report can check builder prompts if the guides are present under `skills/`. Hashes catch accidental changes. They don’t establish who ran a trial.
@@ -71,6 +92,7 @@ Use Python 3.10+ from this repository’s root. The [recorded answers and votes]
 python3 -m unittest discover -s lab
 python3 lab/report.py
 python3 lab/report.py --models
+python3 lab/order.py
 python3 lab/report.py --case pressing
 python3 lab/report.py --archive lab/first-look.json
 python3 lab/follow.py

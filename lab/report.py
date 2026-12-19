@@ -102,12 +102,28 @@ def load(files, archive=None):
     return index, record["reviews"], splits, names
 
 
+def timing(trial):
+    """Wall time for the builder's two calls, counted once across all reviews."""
+    pick, write = trial["selection"], trial["work"]
+
+    def measure(key, *items):
+        values = [item.get(key) if isinstance(item, dict) else None for item in items]
+        if any(type(x) not in (int, float) or x < 0 for x in values):
+            return "—"
+        total = sum(values)
+        return f"{total:.2f}" if key == "seconds" else str(total)
+
+    return (measure("seconds", pick), measure("seconds", write), measure("seconds", pick, write),
+            measure("total_tokens", pick.get("usage"), write.get("usage")))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("files", nargs="*", type=Path, help="new trial and review files, or omit for results.json")
     parser.add_argument("--archive", type=Path, help="verify a different saved results archive")
     parser.add_argument("--case", help="show the actual answers and reasons for one case")
     parser.add_argument("--models", action="store_true", help="split by builder and judge")
+    parser.add_argument("--timing", action="store_true", help="show builder time and tokens per trial")
     args = parser.parse_args()
     if args.files and args.archive:
         parser.error("choose trial files or an archive")
@@ -139,6 +155,12 @@ def main():
                 print("A =", r["trials"][call["a"]][:10], call["text"])
     require(counts, "no matching comparisons")
     included = [t for t in trials.values() if not args.case or args.case == t["case"]]
+    if args.timing:
+        print("Set | Case | Builder | Instructions | Pick s | Write s | Total s | Reported tokens")
+        for trial in included:
+            name = trial["case"]
+            print(splits.get(name, "new"), name, trial["work"]["model"], label(trial["guides"]),
+                  *timing(trial), sep=" | ")
     long = sum(len(t["work"]["text"].split()) > 300 for t in included)
     print(f"{long} of {len(included)} answers exceeded 300 whitespace-separated words (retained).")
     print("Set | Control | Candidate | Reviewer | Wins | Losses | Ties | Unstable")

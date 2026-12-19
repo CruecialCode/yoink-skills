@@ -9,6 +9,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 import compatible
+import order
 import report
 import run
 
@@ -110,6 +111,39 @@ class TrialTests(unittest.TestCase):
                 with patch.object(run, "read", return_value=record), self.assertRaisesRegex(
                         ValueError, "guide text changed"):
                     report.load([], path)
+
+    def test_catalog_positions_are_decoded_before_comparing_sets(self):
+        trial = self.build("answer")
+        guide = self.args.guide[0].read_text(encoding="utf-8")
+        instructions = {run.digest(guide): guide}
+        calls = {}
+        for label, titles, prompt in order.catalogs(trial, instructions):
+            chosen = [titles.index(s) + 1 for s in reversed(trial["opened"])]
+            calls[label] = {"model": self.args.model, "prompt": run.digest(prompt),
+                            "text": json.dumps(chosen)}
+        self.assertEqual(calls["repeat"]["prompt"], trial["selection"]["prompt"])
+        self.assertNotEqual(calls["reversed"]["prompt"], trial["selection"]["prompt"])
+        self.assertEqual(order.compare(trial, instructions, calls), {})
+        calls["repeat"]["text"] = "[2,3,4,5]"
+        names = list(self.case["sources"])
+        self.assertEqual(order.compare(trial, instructions, calls),
+                         {"repeat": ([names[0]], [names[4]])})
+        calls["repeat"]["prompt"] = calls["reversed"]["prompt"]
+        with self.assertRaisesRegex(ValueError, "selection prompt"):
+            order.compare(trial, instructions, calls)
+
+    def test_saved_catalog_checks_offline(self):
+        with patch.object(run, "ask") as ask, patch("sys.argv", ["order.py"]), patch("builtins.print"):
+            order.main()
+            ask.assert_not_called()
+
+    def test_timing_does_not_count_missing_usage_as_free(self):
+        trial = self.build("answer")
+        trial["selection"].update(seconds=1.13, usage={"total_tokens": 51})
+        trial["work"].update(seconds=2.04, usage={})
+        self.assertEqual(report.timing(trial), ("1.13", "2.04", "3.17", "—"))
+        trial["work"]["usage"] = {"total_tokens": 89}
+        self.assertEqual(report.timing(trial)[3], "140")
 
     def test_invalid_selection(self):
         for choice in ["[1,2,3,3]", "[0,2,3,4]", "[1,2,3,5]", "[true,2,3,4]", "[1,2,3]", "{}"]:
