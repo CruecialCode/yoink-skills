@@ -31,7 +31,14 @@ node proof/replay.mjs
 3. **An event sent twice.** `node proof/code/replay.mjs` compares a small listener implementation against Node’s EventEmitter. The case shrinks from 49 actions to five. Among 15,625 sequences, removing the first matching listener caused 38 misses. Removing the last caused zero.
 4. **An editor’s judgment.** Read [the two notices](writing/pair.md) cold. Pick the one that tells a student whether to claim a credit. Change who needs to act. [The corrections](writing/revisions.md) separate the studio policy from the editor’s voice. This exercise has no reader score.
 
+## A copy you can change
+
+- [After class](sana/) models four outcomes when a course changes. Try `node proof/sana/check.cjs`, then change the notice without touching the learner’s record.
+- [At the darkroom](darkroom/), a second maker has to improve a noisy counter without changing the meaning of a knock. Try `node proof/darkroom/check.cjs`.
+
 ## Does handing someone a skill help?
+
+[The current trials](../lab/) compare answers with and without Yoink and with the previous release. These earlier tests ask a different question. How useful is the small skill a builder leaves behind?
 
 Separate builders got either a distilled handoff or the material it came from. Each pair did one task. These small comparisons found **no demonstrated advantage** over good raw material.
 

@@ -55,3 +55,38 @@ test('an edited or redirected destination stops all copies before the first writ
     assert.ok(!existsSync(file('skills')));
   }
 });
+test('a core install stands alone and can grow into the full set', (t) => {
+  const { file, install } = project(t);
+  const preview = install('codex', '--core');
+  assert.equal(preview.status, 0, preview.stderr);
+  assert.match(preview.stdout, /1 to add, 0 unchanged/);
+  assert.ok(!existsSync(file('.agents')));
+  const installed = install('codex', '--core', '--apply');
+  assert.equal(installed.status, 0, installed.stderr);
+  assert.deepEqual(readdirSync(file('.agents/skills')), ['yoink']);
+  assert.ok(existsSync(file('.agents/skills/yoink/references/sources.md')));
+  assert.match(installed.stdout, /0 of 7569/);
+  assert.doesNotMatch(installed.stdout, /yoink-setup/);
+  const all = install('codex', '--apply');
+  assert.equal(all.status, 0, all.stderr);
+  assert.match(all.stdout, /11 to add, 1 unchanged/);
+  for (const flag of ['--core', '--apply']) {
+    assert.equal(install('codex', flag, flag).status, 2);
+  }
+});
+test('selecting just Yoink keeps the conflict check and leaves companions alone', (t) => {
+  const { file, install } = project(t);
+  const root = '.claude/skills/';
+  mkdirSync(file(root + 'yoink-writing'), { recursive: true });
+  const mine = file(root + 'yoink-writing/SKILL.md');
+  writeFileSync(mine, 'keep this');
+  const result = install('claude-code', '--apply', '--core');
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(readFileSync(mine, 'utf8'), 'keep this');
+  const core = file(root + 'yoink/SKILL.md');
+  writeFileSync(core, 'earlier edition');
+  const again = install('claude-code', '--core', '--apply');
+  assert.equal(again.status, 2);
+  assert.match(again.stderr, /Existing copies differ: yoink/);
+  assert.equal(readFileSync(core, 'utf8'), 'earlier edition');
+});

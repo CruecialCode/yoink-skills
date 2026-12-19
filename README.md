@@ -1,58 +1,52 @@
-[![Yoink. Give your agent a reference. Get a skill.](assets/cover.png)](https://cruecialcode.github.io/yoink-skills/)
+[![Yoink. A raven lifts a glowing note from the water.](assets/readme.jpg)](https://cruecialcode.github.io/yoink-skills/)
 
-# Yoink
+# Copy anything.
 
-**Give your agent one thing you love. Get a working version and a skill that can make the next one.**
+Give your agent a link, a clip or a file you wish you’d made. Yoink studies how it works, makes a faithful copy and shows you where it’s still off.
 
-[Play the glass keys](https://cruecialcode.github.io/yoink-skills/) · [Download the 12 skills](https://github.com/CruecialCode/yoink-skills/releases/latest/download/yoink-skills.zip) · [Check the work](proof/)
-
-We gave Yoink a three-second recording of one glockenspiel bar. It found ten tones inside the note and measured how each one dies away. Now you can play eleven keys. Try them while the camera is still moving. Save the instrument, disconnect, and record a tune. Or hand it to a new agent. [Hear what came back from one prompt](https://cruecialcode.github.io/yoink-skills/#made).
-
-## Give it to your agent
-
-Paste this into Codex or Claude Code in your project.
-
-> Install the 12 skills from https://github.com/CruecialCode/yoink-skills for this agent in this project. Check the source, preserve my edits and run yoink-setup. Show me one working example.
-
-Or run this from your project and choose your agent.
+[Play the glass keys](https://cruecialcode.github.io/yoink-skills/) · [Read the skill](skills/yoink/SKILL.md) · [Download the ZIP](https://github.com/CruecialCode/yoink-skills/releases/latest/download/yoink-skills.zip)
 
 ```sh
-npx skills add CruecialCode/yoink-skills --skill '*'
+npx skills add CruecialCode/yoink-skills --skill yoink
 ```
 
-Already have a copy? The [offline installer](skills/yoink-setup/references/install.md) checks for local changes before copying anything. The bundled scripts use Node 22+. The instructions work on their own.
+Use `$yoink` in Codex or `/yoink` in Claude Code. The main skill works alone. For all 12 skills, including UI, motion and sound, replace `--skill yoink` with `--skill '*'`. The scripts use Node 22 or newer. [Install offline or upgrade.](skills/yoink-setup/references/install.md)
 
-## What to ask
+## Copy the part that isn’t there
 
-> Yoink this drawer. A short flick opens it. A longer pull can close it. Build me one that does the same, then teach my agent how it decides.
+Hover a stack of notifications. Move toward the bottom one. Stop in the gap.
 
-Give it [these seven releases](skills/yoink/references/releases.json), or run `node skills/yoink/scripts/demo.mjs` in a checkout.
+If the gap were really empty, the stack would close. You’d spend the afternoon chasing a button.
 
-We gave a fresh Codex agent that prompt and those seven measurements. [Try the postcard drawer it built](https://cruecialcode.github.io/yoink-skills/proof/drawer/) · [Read the skill it wrote](proof/drawer/learned.md)
+[Emil Kowalski explains how he fixed this in Sonner.](https://emilkowal.ski/ui/building-a-toast-component) Each card reaches a little farther than you can see. Make that invisible edge too short and the stack closes. Make it too long and it eats the click on the next card.
 
-Start with a drawer 100 pixels wide. Let go at 26 pixels. It closes. Now let go at the **same spot** while moving at 200 pixels a second. It opens.
+[Try all three versions](skills/yoink-ui/references/hover.md) with `yoink-ui` and a desktop Chromium browser.
 
-The drawer looks 120 milliseconds ahead. Your hand is at 26. Your motion adds 24. That's exactly halfway. One more try at 190 pixels a second should close it. **That last prediction is the part worth stealing.**
+## Give it something harder
 
-## Pick a reference
+> **$yoink** Copy this deck builder. I want the lift, the tilt and the sound when I change my mind halfway through a drag. Then open the exported deck and make sure I got the right printing.
 
-Start with [Yoink](skills/yoink/SKILL.md) if you have the thing in front of you. Use [Setup](skills/yoink-setup/SKILL.md) if your agent needs help opening it.
+> **$yoink** I keep coming in on the hook before I know the words. Find the moment they taught me my part. Show me how to pull that off with a different verse.
 
-| Give it | Ask for |
+> **$yoink** Just study this film. Find the people who made the puppets and tell me what I’d have to get right about the fur.
+
+Yoink can follow [credits, interviews, help articles, release notes and arguments between fans](skills/yoink/references/sources.md) back to a decision. Ask for a study, a working copy or a reusable skill. Keep the originals and permissions straight. A single frame leaves a lot to the imagination.
+
+| Try it on | Look for |
 | --- | --- |
-| [A screen recording](skills/yoink-ui/SKILL.md) | The menu that stays open across a gap and still lets you click underneath |
-| [A gesture](skills/yoink-motion/SKILL.md) | The spring that turns around correctly when you interrupt it |
-| [A single note](skills/yoink-sound/SKILL.md) | An instrument you can play in another key |
-| [The same shot before and after grading](skills/yoink-design/SKILL.md) | A color treatment you can apply to different footage |
-| [A photo with a scale](skills/yoink-object/SKILL.md) | A printable pattern with the uncertain dimensions marked |
-| [An editor’s changes](skills/yoink-writing/SKILL.md) | A new notice that sends the right readers to the right place |
-| [A few input and output pairs](skills/yoink-code/SKILL.md) | A function that behaves the same on the next input |
-| [A shift lead’s corrections](skills/yoink-workflow/SKILL.md) | The point at which a job needs a second pair of eyes |
+| [A three-second note](proof/sound/) | Most of the error in our copy is in the first 48 milliseconds. |
+| [A drawer](proof/drawer/) | At the same spot, a slow pull closes it and a flick opens it. |
+| [A color grade](proof/color/) | Learn it from flowers. See what happens to a fish. |
+| [A lesson](proof/sana/) | The course is complete. One of the cards isn’t. |
 
-[Distill](skills/yoink-distill/SKILL.md) turns the deciding observation into a skill another person can use. [Test](skills/yoink-test/SKILL.md) finds the case where a convincing imitation falls apart. [Try all twelve prompts with their source files.](https://cruecialcode.github.io/yoink-skills/#skills)
+[Find the right instrument](skills/yoink/references/instruments.md) · [Replay the studies](proof/)
 
-## Where it breaks
+## Now make it yours
 
-A copy can nail the first note and miss the attack on a lower bar. Two explanations of your taste can agree on six covers and disagree on the seventh. [Replay those failures](proof/) before trusting a rule on new work.
+> **$yoink** Show me how Sana Learn handles a course update after I finish.
+>
+> **$dream** Keep my completion. Make sure I don’t miss the one thing that changed.
 
-Use material you have permission to study and reproduce. The [MIT license](LICENSE) covers original Yoink release files. Your references keep their own terms. [DM Sans](assets/OFL-DM-Sans.txt) and [Three.js](assets/vendor/THREE-LICENSE.txt) include their licenses. The [recordings](proof/sound/) are from VCSL under CC0.
+Add [Dream](https://github.com/CruecialCode/dream) to take the copy somewhere new. Try the same course update four ways. [You passed. The ferry moved.](https://cruecialcode.github.io/dream/examples/after-class/)
+
+[Judge a pair yourself](https://cruecialcode.github.io/yoink-skills/lab/) · [How we test and prune Yoink](lab/) · [MIT](LICENSE) · [Recording credits](proof/sound/) · [DM Sans](assets/OFL-DM-Sans.txt) · [Three.js](assets/vendor/THREE-LICENSE.txt)

@@ -11,7 +11,13 @@ node install.mjs codex "/path/to/project"
 node install.mjs codex "/path/to/project" --apply
 ```
 
-Use `claude-code` for Claude Code. The first command previews. The second copies missing folders and runs the **installed** drawer exercise. An edited, extra, partially installed or linked skill folder blocks the batch before copying. Keep the old copy in place and use the extracted skill directly until the owner chooses how to reconcile it. This copier does no networking and registers no global paths. Use the full release ZIP, not a downloaded sound, motion or color example.
+Use `claude-code` for Claude Code. The first command previews. The second copies missing folders and runs the **installed** drawer exercise. Add `--core` to both commands to install only `yoink`. Omit it later to add the other eleven. An edited, extra, partially installed or linked skill folder blocks the batch before copying. If you are replacing an older version, follow [Upgrade](#upgrade). Otherwise leave the existing copy in place and use the extracted skill directly. This copier does no networking and registers no global paths. Use the full release ZIP, not a downloaded sound, motion or color example.
+
+## Upgrade
+
+Save local changes first. For a package manager, repeat the install with the same host, scope and skill selection. Check the paths it proposes before confirming. For a manual or offline copy, preview the new release. In the chosen project’s skills folder, move only the older Yoink folders that differ into a fresh backup **outside** the skills directory. Leave linked folders to the tool that owns them. Run the preview again, then apply. Compare the backup and bring back any edits you still need. A fresh session should see one copy.
+
+Version 2 follows the requested result. To get a separate reusable skill alongside a replica, ask for both.
 
 ## With npm
 
@@ -27,7 +33,7 @@ Follow the prompts for the host and scope. Check the destination for edits befor
 gh skill install CruecialCode/yoink-skills --all --agent codex
 ```
 
-Use `--pin v1.0.0` for the initial release or a reviewed commit to fix the version. Use `--dir` with an empty local folder for a trial outside any host. Use the same installer to update the chosen copy.
+Use `--pin v2.0.0` for this release or a reviewed commit to fix the version. Use `--dir` with an empty local folder for a trial outside any host. Use the same installer to update the chosen copy.
 
 ## Without a package manager
 

@@ -29,9 +29,12 @@ function ensureFolder(dir) {
 }
 
 async function main() {
-  const [host, project, mode, ...extra] = process.argv.slice(2);
-  if (!Object.hasOwn(hosts, host) || !project || (mode !== undefined && mode !== '--apply') || extra.length) {
-    throw new Error('Usage: node install.mjs codex|claude-code PROJECT [--apply]');
+  const [host, project, ...flags] = process.argv.slice(2);
+  const core = flags.includes('--core');
+  const apply = flags.includes('--apply');
+  const invalid = flags.some((flag) => !['--core', '--apply'].includes(flag));
+  if (!Object.hasOwn(hosts, host) || !project || invalid || new Set(flags).size !== flags.length) {
+    throw new Error('Usage: node install.mjs codex|claude-code PROJECT [--core] [--apply]');
   }
   const base = realpathSync(project);
   if (!entry(base).isDirectory()) throw new Error('Choose an existing project folder.');
@@ -41,9 +44,10 @@ async function main() {
     .filter((name) => /^yoink(?:-[a-z]+)?$/.test(name))
     .sort();
   if (names.length !== 12 || !names.includes('yoink')) throw new Error('Use the full Yoink release.');
+  const selected = core ? ['yoink'] : names;
   const pending = [],
     conflicts = [];
-  for (const name of names) {
+  for (const name of selected) {
     const from = join(root, name),
       to = join(dir, name);
     if (
@@ -58,11 +62,12 @@ async function main() {
   }
   if (conflicts.length)
     throw new Error(
-      'No files changed. Existing copies differ: ' + conflicts.join(', ') + '. Review them before installing.'
+      'No files changed. Existing copies differ: ' + conflicts.join(', ') +
+        '. See the upgrade steps in skills/yoink-setup/references/install.md.'
     );
   console.log(dir);
-  console.log(pending.length + ' to add, ' + (names.length - pending.length) + ' unchanged.');
-  if (!mode) {
+  console.log(pending.length + ' to add, ' + (selected.length - pending.length) + ' unchanged.');
+  if (!apply) {
     console.log('Preview only. Append --apply to install and run the drawer example.');
     return;
   }
@@ -78,7 +83,9 @@ async function main() {
   const result = study();
   console.log(explain(result));
   if (result.misses || !result.baselineMisses) throw new Error('The controlled example failed.');
-  console.log('Open a new agent session in the project and ask it to use yoink-setup.');
+  console.log(core
+    ? 'Open a new agent session in the project and ask Yoink to study a reference.'
+    : 'Open a new agent session in the project and ask it to use yoink-setup.');
 }
 main().catch((error) => {
   console.error(error.message);
