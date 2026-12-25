@@ -30,4 +30,6 @@ Make a complete slice early. Check who does what, when and what stays silent. Co
 
 Show the result, the most revealing comparison and what remains different, substituted or unknown. Keep invented details and proposed fixes out of the baseline. Distinguish what you haven’t checked from what can’t be known. Give the next observation that would settle it. For reuse, give the cue, the choice, the evidence and when to break the rule. Try it on new material.
 
-When the user wants a departure, give **Dream** the baseline, the effect worth keeping, the evidence and the new ambition. Change the copy separately. Without Dream, try the strongest alternative yourself. Replay what must survive.
+When something people already use is redesigned, ported or made simpler, [list everything they can do, and how they find it](references/kept.md), before anyone redraws it. Moving, merging and redrawing are welcome. Losing an ability, or hiding a visible one behind a word or a gesture, takes the owner's own words. `node scripts/kept.mjs LIST.tsv` checks the list. Make the result calmer by taking out text and showing things as pictures.
+
+When the user wants a departure, give **Dream** the baseline, the effect worth keeping, the evidence, the new ambition and the list of abilities. Change the copy separately. Without Dream, try the strongest alternative yourself. Replay what must survive.
